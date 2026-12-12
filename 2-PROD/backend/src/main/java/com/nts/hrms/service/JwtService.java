@@ -30,7 +30,11 @@ public class JwtService {
     private final UserRepo users;
 
     public JwtService(@Value("${app.jwt-secret}") String secret, UserRepo users) {
+        if (secret == null || secret.isBlank() || secret.startsWith("change-me"))
+            throw new IllegalStateException("JWT_SECRET is not set. Set it to 32+ random characters before starting the backend.");
         byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length < 32)
+            throw new IllegalStateException("JWT_SECRET is too short. Use at least 32 random characters.");
         key = Keys.hmacShaKeyFor(bytes);
         stampKey = new SecretKeySpec(bytes, "HmacSHA256");
         this.users = users;

@@ -6,13 +6,15 @@ import com.nts.hrms.repository.UserRepo;
 import com.nts.hrms.model.AppUser;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Creates demo accounts on first start. Change or delete these before going live. */
+/** Creates demo accounts on an empty database, only when SEED_DEMO_USERS=true (local testing). */
 @Component
+@ConditionalOnProperty(name = "app.seed-demo-users", havingValue = "true")
 @RequiredArgsConstructor
 public class Seeder implements ApplicationRunner {
     private final UserRepo users; private final PasswordEncoder enc;
