@@ -57,34 +57,22 @@ When the API receives a request directly, it records the connection address it s
 or VPN can change the IP visible to the VM. Use `VISIT_TRUST_LOOPBACK_PROXY=false` on deployments that do
 not use the configured same-host Nginx forwarding.
 
-## Netlify and separate backend hosting
+## Backend settings (GCP VM)
 
-Netlify hosts only the static website. The Spring Boot API and MySQL must run on a server with HTTPS
-(Render, Railway, AWS, a VPS, ...). Order matters: backend first, then the Netlify site.
+The site and the API both run on the GCP VM. Nginx serves the files from `2-PROD/netlify-site` out of
+`/var/www/narayanadritechnology.com` and proxies `/api/` to the Spring Boot backend on `127.0.0.1:9091`
+(see `nginx-narayanadritechnology.com.conf`). The `netlify-site` folder name is historical; nothing is hosted on Netlify.
 
-## 1. Backend (`2-PROD/backend`)
-Set these environment variables on the server (use your real DB values – nothing is hard-coded):
+Set these environment variables in the backend service configuration (use your real DB values, nothing is hard-coded):
 
     DB_HOST=<mysql host>
     DB_USER=<your db user>
     DB_PASS=<your db password>
     JWT_SECRET=<32+ random characters, NOT the default>
-    CORS_ORIGINS=https://narayanadri-tech.netlify.app
-    UPLOAD_DIR=/data/uploads          # where certificates are saved (see "Certificate storage" below)
+    UPLOAD_DIR=/var/nts-uploads       # where certificates are saved (see "Certificate storage" below)
 
+`CORS_ORIGINS` defaults to the narayanadritechnology.com origins, so it only needs setting if the domain changes.
 Build/run: `mvn clean package` then `java -jar target/nts-hrms-1.0.0.jar` (port from `PORT`, default 9091).
-It must be reachable over **HTTPS**, e.g. `https://hrms.narayanadritech.com`.
-
-## 2. Point the site to the backend (already done in this build)
-The browser only talks to `/api/...` on your Netlify site. Netlify forwards those calls to the backend, so the backend
-address is never shown to visitors, and there are no CORS problems.
-The backend address lives in ONE place: `netlify-site/netlify.toml`, on the line `to = "https://.../api/:splat"`.
-To move the backend (new Railway address or your own domain), change only that line and redeploy the folder.
-
-## 3. Netlify
-Deploy the **`netlify-site`** folder (must include `netlify.toml`, otherwise `/api` will not be forwarded) (Netlify > Sites > narayanadri-tech > Deploys > drag & drop,
-or connect the repo with publish directory `netlify-site`). Then open
-https://narayanadri-tech.netlify.app/login.html
 
 ## Before real use
 - The demo-login hint is already hidden in this build, but the demo users (ADMIN/admin123 etc.) still exist in the
@@ -93,10 +81,7 @@ https://narayanadri-tech.netlify.app/login.html
 
 ## Certificate storage (profile feature, v4)
 Interns and employees upload certificates and experience letters. They are saved as files in `UPLOAD_DIR`.
-- **Railway / Render:** the container disk is erased on every deploy, so the files would be lost. Attach a **Volume**
-  (for example mounted at `/data`) and set `UPLOAD_DIR=/data/uploads`. Without a volume, the database rows survive
-  but "View file" will say the file is missing after the next deploy.
-- **VPS (nginx):** use a folder outside the web root, for example `/var/nts-uploads`, owned by the user that runs the jar.
+- Use a folder outside the web root, for example `/var/nts-uploads`, owned by the user that runs the jar.
   The new `client_max_body_size 30m;` line in `nginx-narayanadritechnology.com.conf` is needed, otherwise nginx rejects uploads.
 - Back this folder up together with the database.
 - The four new tables (`education`, `experience`, `work_logs`, `sheet_links`) are created automatically on the next start.
