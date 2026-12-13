@@ -1,5 +1,16 @@
 # Deploy to production
 
+## Required settings (v4.8 security update)
+
+- `JWT_SECRET` must be set in the backend service to 32 or more random characters. The backend now refuses to
+  start without it, instead of using a built-in default. Generate one with `openssl rand -base64 48`. If the
+  service never had `JWT_SECRET` set, everyone has to sign in again once after this change.
+- The backend now listens only on `127.0.0.1:9091`, so only Nginx on the same VM can reach it. Set
+  `SERVER_ADDRESS=0.0.0.0` only if something else must call it directly.
+- Demo accounts (ADMIN/admin123 and others) are no longer created automatically. Set `SEED_DEMO_USERS=true`
+  only for a local test database. Accounts that already exist are not touched, so change or remove any demo
+  logins left in production from **People**.
+
 ## HR workflows on the GCP VM
 
 1. From the extracted project root on the VM, apply
