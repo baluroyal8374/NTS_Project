@@ -16,6 +16,8 @@
     '.pfn{display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:10px;cursor:pointer}.pfn input{width:auto}' +
     '.pfb{display:flex;gap:6px;flex-wrap:wrap}.pfb .g{padding:4px 10px;font-size:12.5px}.pfr{margin-top:14px}' +
     '.pf-log-status summary{cursor:pointer}.pf-log-status .pfb{margin-top:6px}' +
+    '.pf-wl table{table-layout:fixed;min-width:820px}.pf-wl.pf-wla table{min-width:1100px}.pf-wl th,.pf-wl td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}' +
+    '.pf-wl .c-d{width:100px}.pf-wl .c-i{width:72px}.pf-wl .c-n{width:120px}.pf-wl .c-h{width:56px}.pf-wl .c-s{width:96px}.pf-wl .c-t{width:100px}.pf-wl .c-a{width:104px}' +
     '.pfd{border:1px dashed var(--bd);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--soft)}' +
     '.pfdh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.pfdh .g{padding:3px 10px;font-size:12.5px}' +
     '#pf-edu-new{counter-reset:pfe}#pf-exp-new{counter-reset:pfx}' +
@@ -292,7 +294,7 @@
     <p class="hint">Add and delete entries for today and the last ${cnt.days} days. Log up to 24 hours per day. Open entries can be completed later.</p>
     <div class="row pfr"><label>Month<input type="month" value="${month}" onchange="pfMonth(this.value)"></label>
     <span class="hint">Total this month: <b>${l.reduce((s, x) => s + +x.hours, 0)} h</b></span></div>
-    <div class="tw pfr"><table><tr><th>Date</th><th>Task</th><th>Hours</th><th>Status</th><th>In progress since (IST)</th><th>Completed at (IST)</th><th>Actions</th></tr>
+    <div class="tw pfr pf-wl"><table><tr><th class="c-d">Date</th><th>Task</th><th class="c-h">Hours</th><th class="c-s">Status</th><th class="c-t">In progress since (IST)</th><th class="c-t">Completed at (IST)</th><th class="c-a">Actions</th></tr>
     ${l.map(x => logRow(x, min)).join('') || '<tr><td colspan=7>No entries for this month.</td></tr>'}
     </table></div></div>`;
   };
@@ -391,7 +393,7 @@
     <span class="hint">${l.length} entries · <b>${total} h</b></span></div>
     ${!pf.wlUser && l.length ? `<div class="tw pfr"><table><tr><th>ID</th><th>Name</th><th>Entries</th><th>Hours</th></tr>
       ${Object.keys(by).sort().map(k => `<tr><td>${k}</td><td>${esc(nm[k] || '')}</td><td>${by[k].n}</td><td>${by[k].h}</td></tr>`).join('')}</table></div>` : ''}
-    <div class="tw pfr"><table><tr><th>Date</th><th>ID</th><th>Name</th><th>Task</th><th>Hours</th><th>Status</th><th>In progress since (IST)</th><th>Completed at (IST)</th><th></th></tr>
+    <div class="tw pfr pf-wl pf-wla"><table><tr><th class="c-d">Date</th><th class="c-i">ID</th><th class="c-n">Name</th><th>Task</th><th class="c-h">Hours</th><th class="c-s">Status</th><th class="c-t">In progress since (IST)</th><th class="c-t">Completed at (IST)</th><th class="c-a">Actions</th></tr>
     ${l.map(x => `<tr><td>${x.logDate}</td><td>${x.userCode}</td><td>${esc(nm[x.userCode] || '')}</td><td style="white-space:normal">${esc(x.task)}</td><td>${x.hours}</td><td>${WL[x.status] || esc(x.status)}</td>
       ${logTimes(x)}<td><button class="g" onclick="pfAdminDelLog(${x.id})">Delete</button></td></tr>`).join('') || '<tr><td colspan=9>No entries for this selection.</td></tr>'}
     </table></div></div>
