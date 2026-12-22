@@ -94,6 +94,18 @@
     }
   }
 
+  // A soft glow spreads from the point where a button is pressed. It never changes what the button does.
+  document.addEventListener('pointerdown', event => {
+    const button = event.target.closest && event.target.closest('.btn,.nv ul a.lg');
+    if (!button || button.disabled) return;
+    const box = button.getBoundingClientRect(), glow = document.createElement('i');
+    glow.className = 'touch';
+    glow.style.left = event.clientX - box.left + 'px';
+    glow.style.top = event.clientY - box.top + 'px';
+    glow.addEventListener('animationend', () => glow.remove());
+    button.append(glow);
+  }, {passive: true});
+
   if (!window.gsap || !window.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
   const blocks = gsap.utils.toArray('.rise');
