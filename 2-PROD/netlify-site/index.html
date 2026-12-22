@@ -275,7 +275,11 @@ footer{padding:36px 0 100px;text-align:center;color:var(--mu);font-size:14px;bor
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 .hero .hl{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:5px;font-size:15px}.hero .hl li:first-child{font-size:17px;letter-spacing:.3px;margin-bottom:2px}.hero .hl em{font-style:normal;color:var(--gd);font-weight:600}
 .ck{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;margin:10px 0}.ck input{width:18px;height:18px;min-width:0;padding:0;margin:3px 0 0;flex:none}.ck span{min-width:0;overflow-wrap:anywhere}.ck a{text-decoration:underline}.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-</style></head><body>
+/* hold the heading back until animations.js starts it, so it doesn't flash */
+.anim .hero h1{opacity:0}
+</style>
+<script>document.documentElement.classList.add('anim');setTimeout(function(){document.documentElement.classList.remove('anim')},3000)</script>
+</head><body>
 <header id="hd"><div class="c nv"><a href="#top"><img class="ll" data-i="logoL" alt="NTS Narayanadri Technology Solutions"><img class="ld" data-i="logoD" alt=""></a>
 <ul class="n" id="nav"><li><a href="#top" class="on">Home</a></li><li><a href="#courses">Courses</a></li><li><a href="#projects">Projects</a></li><li><a href="#apply">Apply Now</a></li><li><a href="#branches">Branches</a></li><li><a href="#contact">Contact Us</a></li><li><a href="login.html" class="lg">Login</a></li></ul>
 <button class="mt" id="mt" aria-expanded="false">Menu</button></div></header>
@@ -426,4 +430,8 @@ fetch('https://docs.google.com/forms/d/e/1FAIpQLSfzInmLBHA5CrkMyKQvbEsOHmFzyp7Rl
    }
  }catch{} // Leave the counter hidden if the service is unavailable.
 })();
-</script></body></html>
+</script>
+<script src="assets/vendor/gsap.min.js?v=3.15.1"></script>
+<script src="assets/vendor/ScrollTrigger.min.js?v=3.15.1"></script>
+<script src="animations.js?v=1"></script>
+</body></html>
