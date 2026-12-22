@@ -97,5 +97,6 @@ Interns and employees upload certificates and experience letters. They are saved
 - Back this folder up together with the database.
 - The four new tables (`education`, `experience`, `work_logs`, `sheet_links`) are created automatically on the next start.
   No manual SQL is needed and existing tables are untouched.
+- Deploy `animations.js`, `hero-birds.js`, `smooth-scroll.js` and the `assets/vendor/` folder (GSAP, Vanta, three.js, Lenis) together with `index.html`, `privacy.html` and `terms.html`. Without them the pages still work, just without the animations and smooth scrolling.
 - Deploy `profile.js` together with `login.html` (it is in `netlify-site/`, and for nginx copy it to `/var/www/narayanadritechnology.com/`).
 - After deploying, test one real upload through the live site. If the browser shows 413 or 502, tell me which one.

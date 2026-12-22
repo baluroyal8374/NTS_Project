@@ -199,7 +199,7 @@
 <style>
 :root{--rd:#a12c2f;--gd:#f5a425;--dk:#1f272b;--tx:#1e1e1e;--mu:#7a7a7a;--gr:#25d366;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*:before,*:after{box-sizing:inherit}
-html{scroll-behavior:smooth;scroll-padding-top:90px}
+html{scroll-behavior:smooth;scroll-padding-top:90px}html.lenis{scroll-behavior:auto}
 body{margin:0;font:400 15px/1.75 Poppins,system-ui,sans-serif;color:var(--tx);background:#fff;overflow-x:hidden}
 a{color:inherit;text-decoration:none}h1,h2,h3,h4,h6,p,ul{margin:0}h1,h2,h3,h4,h6{font-weight:600;line-height:1.25}ul{padding:0;list-style:none}
 .c{max-width:1140px;margin:0 auto;padding:0 20px}
@@ -219,6 +219,8 @@ header.st .nv ul.n a{color:var(--tx)}.nv ul.n a:hover,.nv ul.n a.on{color:var(--
 .hero{position:relative;min-height:690px;overflow:hidden;background:#111;color:#fff;display:flex;align-items:center;padding:170px 0 170px}
 .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero:before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:1}
+/* birds: above the video's dark overlay, below the text, and faint on the text side */
+#birds{position:absolute!important;inset:0;z-index:1;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.3) 42%,#000 54%);mask-image:linear-gradient(90deg,rgba(0,0,0,.3) 42%,#000 54%)}
 .hero .c{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;width:100%}
 .hero h6{font-size:14px;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
 .hero h1{font-size:clamp(30px,4.2vw,44px);text-transform:uppercase;margin-bottom:18px}
@@ -275,13 +277,17 @@ footer{padding:36px 0 100px;text-align:center;color:var(--mu);font-size:14px;bor
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 .hero .hl{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:5px;font-size:15px}.hero .hl li:first-child{font-size:17px;letter-spacing:.3px;margin-bottom:2px}.hero .hl em{font-style:normal;color:var(--gd);font-weight:600}
 .ck{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;margin:10px 0}.ck input{width:18px;height:18px;min-width:0;padding:0;margin:3px 0 0;flex:none}.ck span{min-width:0;overflow-wrap:anywhere}.ck a{text-decoration:underline}.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-</style></head><body>
+/* hold the heading back until animations.js starts it, so it doesn't flash */
+.anim .hero h1{opacity:0}
+</style>
+<script>document.documentElement.classList.add('anim');setTimeout(function(){document.documentElement.classList.remove('anim')},3000)</script>
+</head><body>
 <header id="hd"><div class="c nv"><a href="#top"><img class="ll" data-i="logoL" alt="NTS Narayanadri Technology Solutions"><img class="ld" data-i="logoD" alt=""></a>
 <ul class="n" id="nav"><li><a href="#top" class="on">Home</a></li><li><a href="#courses">Courses</a></li><li><a href="#projects">Projects</a></li><li><a href="#apply">Apply Now</a></li><li><a href="#branches">Branches</a></li><li><a href="#contact">Contact Us</a></li><li><a href="login.html" class="lg">Login</a></li></ul>
 <button class="mt" id="mt" aria-expanded="false">Menu</button></div></header>
 
 <main id="top">
-<section class="hero"><video id="bgv" autoplay muted loop playsinline aria-hidden="true"></video><div class="c"><div>
+<section class="hero"><video id="bgv" autoplay muted loop playsinline aria-hidden="true"></video><div id="birds" aria-hidden="true"></div><div class="c"><div>
 <h6>Hello</h6><h1>Welcome to NTS</h1>
 <ul class="hl"><li><b>Narayanadri Technology Solutions</b></li><li>Development Centre: <em>Bengaluru</em></li><li>Training &amp; Intern Placements: <em>Bengaluru, Tirupati, Nellore</em></li></ul>
 <p>Hands-on software training. Write code from day one, build real projects and prepare for interviews with working developers.</p>
@@ -324,7 +330,7 @@ footer{padding:36px 0 100px;text-align:center;color:var(--mu);font-size:14px;bor
 
 <section class="sec" style="padding-top:20px"><div class="c fc"><div class="cn">
 <div><b data-n="50" data-s="+">50+</b><span>Students trained</span></div><div><b data-n="12" data-s="+">12+</b><span>Live projects</span></div><div><b data-n="6">6</b><span>Courses</span></div><div><b data-n="3">3</b><span>Branches</span></div><div id="vc" style="display:none;grid-column:1/-1"><b id="vn"></b><span>Website visitors</span></div></div>
-<figure><img data-i="banner" alt="Narayanadri Technology Solutions, Software Development &amp; Training, Bengaluru, Tirupati and Nellore"></figure></div></section>
+<figure><img data-i="banner" width="1600" height="1200" alt="Narayanadri Technology Solutions, Software Development &amp; Training, Bengaluru, Tirupati and Nellore"></figure></div></section>
 
 <section id="branches" class="sec" style="padding-top:20px"><div class="c"><div class="sh"><h2>Our Branches</h2></div>
 <div class="br"><div class="bx"><h4>Tirupati</h4><p>1st Floor, Madhura Nagar, Opposite to Aakruthi Hospital, Srinivasa Nagar, Madura Nagar, Tirupati, Andhra Pradesh 517501.</p><a class="l" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Narayanadri+Technology+Solutions+Tirupati">Get directions</a></div>
@@ -426,4 +432,11 @@ fetch('https://docs.google.com/forms/d/e/1FAIpQLSfzInmLBHA5CrkMyKQvbEsOHmFzyp7Rl
    }
  }catch{} // Leave the counter hidden if the service is unavailable.
 })();
-</script></body></html>
+</script>
+<script src="assets/vendor/gsap.min.js?v=3.15.1"></script>
+<script src="assets/vendor/ScrollTrigger.min.js?v=3.15.1"></script>
+<script src="animations.js?v=1"></script>
+<script src="assets/vendor/lenis.min.js?v=1.3.32"></script>
+<script src="smooth-scroll.js?v=1"></script>
+<script src="hero-birds.js?v=1"></script>
+</body></html>
