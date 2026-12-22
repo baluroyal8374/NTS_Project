@@ -41,7 +41,7 @@
       const test = document.createElement('canvas');
       if (!(test.getContext('webgl2') || test.getContext('webgl'))) return;
       await load('assets/vendor/three.min.js?v=134');
-      await load('home-scene.js?v=1');
+      await load('home-scene.js?v=2');
       // The sky follows the clock: dawn and dusk colours, brighter through the working day.
       const hour = new Date().getHours() + new Date().getMinutes() / 60;
       NTSScene.backdrop({canvas, view, day: Math.max(0, .42 * Math.sin((hour - 6) / 12 * Math.PI))});

@@ -258,5 +258,5 @@ async function adminPay(){const[u,s]=await Promise.all([api('/api/admin/users'),
  <div class="card tw"><table><tr><th>ID</th><th>Name</th><th>Paid days</th><th>Gross</th><th>Deductions</th><th>Net pay</th><th></th></tr>${s.map((p,i)=>{const x=u.find(y=>y.userId===p.userCode)||{};return`<tr><td>${p.userCode}</td><td>${esc(x.name)}</td><td>${p.paidDays}/${p.workingDays}</td><td>${inr(p.gross)}</td><td>${inr(+p.pf+ +p.pt+ +p.tds)}</td><td><b>${inr(p.net)}</b></td><td><button class="b" onclick="open_(${i})">Payslip</button></td></tr>`}).join('')||'<tr><td colspan=7>No payslips for this month.</td></tr>'}</table></div>`}
 async function runPay(){try{const r=await api('/api/admin/payroll/run?month='+month+'&force=true','POST');alert(r.generated+' payslip(s) generated')}catch(e){alert(e.message)}draw()}
 draw();
-</script><script src="portal-3d.js?v=1"></script>
+</script><script src="portal-3d.js?v=2"></script>
 </body></html>

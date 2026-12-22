@@ -638,7 +638,7 @@ window.NTSScene = (function () {
       renderer.render(scene, camera);
 
       const now = Math.round(target) - 1;
-      const at = Math.abs(target - Math.round(target)) < .36 || target > last ? Math.min(now, last - 1) : -1;
+      const at = Math.abs(target - Math.round(target)) < .44 || target > last ? Math.min(now, last - 1) : -1;
       if (at !== stop) onStop(stop = at);
     }
 
