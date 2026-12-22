@@ -33,7 +33,13 @@
     clearProps: 'opacity,transform', ...options
   });
   ScrollTrigger.batch(blocks, {
-    start: 'top 90%', once: true, onEnter: items => reveal(items, {stagger: .1})
+    start: 'top 90%', once: true, onEnter: items => {
+      // After a jump down the page, blocks already passed must not hold up the ones on screen.
+      const passed = items.filter(item => item.getBoundingClientRect().bottom < 0);
+      if (passed.length) reveal(passed, {duration: 0});
+      const onScreen = items.filter(item => !passed.includes(item));
+      if (onScreen.length) reveal(onScreen, {stagger: .1});
+    }
   });
 
   // Late images and the FAQ change the page height. "true" waits for any scroll to finish first.
