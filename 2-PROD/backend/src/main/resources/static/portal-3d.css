@@ -14,6 +14,12 @@ body.in::before,.panel::before{content:"";position:fixed;inset:0;z-index:0;backg
 @media(prefers-color-scheme:dark){body.in::before,.panel::before{filter:invert(1);opacity:.06}}
 .b,.box .go,body[data-scene] button{background:linear-gradient(#bd3a37,#972529);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}.b:hover,.box .go:hover{background:linear-gradient(#a93230,#841e22)}
 button:disabled,button:disabled:hover{background:var(--soft);box-shadow:none}
+/* attendance: check in is red, check out is gold; a button that can't be pressed keeps a flat tint of its colour */
+.today{--in:#f7dcda;--inb:#dc9f9d;--int:#8a2326;--out:#fde8c2;--outb:#e3b45f;--outt:#6b4200}
+@media(prefers-color-scheme:dark){.today{--in:#5a2733;--inb:#8d4450;--int:#ffd0cd;--out:#523a1c;--outb:#8a6630;--outt:#ffdc9f}}
+.today .b{font-size:15px;font-weight:700}.today .b:enabled{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 16px rgba(60,26,68,.24)}
+.today .b:last-child:enabled{background:linear-gradient(#ffc04f,#f5a425);border-color:#e0921a;color:#2b1430}.today .b:last-child:enabled:hover{background:linear-gradient(#ffb63a,#e89a1c)}
+.today .b:first-child:disabled{background:var(--in);border-color:var(--inb);color:var(--int)}.today .b:last-child:disabled{background:var(--out);border-color:var(--outb);color:var(--outt)}
 
 /* login */
 body.out .nts3d{width:52.4%;height:100%;min-height:100vh}
