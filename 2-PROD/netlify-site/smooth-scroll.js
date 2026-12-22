@@ -5,6 +5,7 @@
   const linked = window.gsap && window.ScrollTrigger;
   // anchors: menu links glide to their section and respect the page's scroll-padding-top.
   const lenis = new Lenis({anchors: true, autoRaf: !linked});
+  window.ntsLenis = lenis;
   if (!linked) return;
   // One clock for both, so section animations stay in step with the scroll.
   lenis.on('scroll', ScrollTrigger.update);
