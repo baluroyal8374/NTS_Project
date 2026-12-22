@@ -1,0 +1,63 @@
+/* The home page's look for the login page and portal: sunrise scene, plum and red in place of blue and black. */
+:root{--bg:#f7f4f9;--soft:#faf7fb;--tx:#241a2b;--mu:#675a70;--bd:#e6dde4;--fd:#c9bac6;--ac:#a12c2f;--ach:#86211f;--sel:#fbe9e4;--sltx:#94262a;--navy:#3c1a44;--navd:#2a1539;--gold:#f5a425}
+@media(prefers-color-scheme:dark){:root{--bg:#241326;--card:#321c34;--soft:#2b172d;--tx:#f7eef4;--mu:#ccb6c8;--bd:#4b3050;--fd:#755379;--ac:#bb393b;--ach:#d04c4c;--sel:#5a2a45;--sltx:#ffd9a0}}
+body{font-family:"Anek Latin",Poppins,system-ui,sans-serif;font-size:16px}
+.nts3d{position:absolute;inset:0 0 auto;z-index:0;overflow:hidden;background:linear-gradient(#2a1440,#7c2b3f 55%,#e2703a)}
+.nts3d canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .8s}.nts3d.on canvas{opacity:1}
+.nts3d::after{content:"";position:absolute;inset:0}
+#app{position:relative;z-index:1}body.in main{overflow-x:clip}
+h1,h2,.card h3{font-stretch:110%}
+
+/* faint contour lines on the working area, as on the home page */
+body.in::before,.panel::before{content:"";position:fixed;inset:0;z-index:0;background:url(assets/contours.svg) 50% 50%/max(1500px,100%) auto;opacity:.05;pointer-events:none}
+.panel{position:relative;background:linear-gradient(160deg,var(--card) 50%,var(--sel))}.panel::before{position:absolute}.panel .box{position:relative}
+@media(prefers-color-scheme:dark){body.in::before,.panel::before{filter:invert(1);opacity:.06}}
+.b,.box .go,body[data-scene] button{background:linear-gradient(#bd3a37,#972529);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}.b:hover,.box .go:hover{background:linear-gradient(#a93230,#841e22)}
+button:disabled,button:disabled:hover{background:var(--soft);box-shadow:none}
+
+/* login */
+body.out .nts3d{width:52.4%;height:100%;min-height:100vh}
+body.out .nts3d::after{background:linear-gradient(rgba(35,14,45,0) 45%,rgba(35,14,45,.88) 74%)}
+.hero{background:none}.hero h1{font-weight:750;font-size:clamp(38px,4vw,60px);line-height:1}.hero h1 span{color:#ffc45c}
+.hero p{color:#f7e6ea;font-size:17px;margin-bottom:22px}.hero li{border-color:#ffffff40;padding:9px 0;font-size:15.5px}.tag4{color:#f3d9dc;font-size:15px}
+.panel{perspective:1300px}.box h2{font-weight:750;font-size:32px}
+.box .go,.b{transition:transform .15s,background .2s}
+@media(hover:hover){.box .go:hover{transform:translateY(-2px)}}
+
+/* portal */
+body.in .nts3d{height:232px}
+body.in .nts3d::after{background:linear-gradient(90deg,rgba(35,14,45,.78),rgba(35,14,45,.35) 55%,rgba(35,14,45,0) 80%),linear-gradient(rgba(35,14,45,.55),rgba(35,14,45,0) 45%)}
+.top{background:transparent;transition:background .25s}.scrolled .top{background:var(--navd)}
+.brand .bn small,.usr small{color:#f6dfe3}
+.welcome{min-height:112px;align-items:flex-end;margin-bottom:46px;color:#fff;text-shadow:0 1px 12px rgba(35,14,45,.75)}
+.welcome h1{font-weight:750;font-size:33px}.welcome p,.welcome .dt{color:#fdeef0;font-size:15px}
+.welcome .dt{background:rgba(35,14,45,.62);border-radius:5px;padding:3px 10px;text-shadow:none}
+.card,.grid{box-shadow:0 14px 30px -22px rgba(75,28,64,.6)}.stat b{font-weight:750;font-size:30px}
+
+@keyframes swing{from{opacity:0;transform:perspective(1100px) rotateX(-16deg) translateY(34px)}}
+.turn main>:not(.welcome),.turn .box{animation:swing .6s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 100%}
+.turn main>:nth-child(3){animation-delay:.07s}.turn main>:nth-child(4){animation-delay:.14s}.turn main>:nth-child(n+5){animation-delay:.2s}
+@media(prefers-reduced-motion:reduce){.turn main>*,.turn .box{animation:none!important}}
+@media print{.nts3d,body::before{display:none!important}#app{position:static}}
+
+@media(max-width:1000px){
+  .tabs{background:transparent;border-bottom-color:#ffffff40;transition:background .25s}.scrolled .tabs{background:var(--navd)}
+  .tabs button,.tabs button:hover{color:#f8e4e8;background:none}.tabs .on,.tabs .on:hover{color:#fff}
+  body.in .nts3d{height:262px}
+  body.in .nts3d::after{background:linear-gradient(rgba(35,14,45,.8),rgba(35,14,45,.42) 60%,rgba(35,14,45,.5))}}
+@media(max-width:860px){
+  body.out .nts3d{width:100%;height:46vh;height:46svh;min-height:300px}
+  .hero{height:46vh;height:46svh;min-height:300px;padding:20px 22px}.hero h1{font-size:34px}
+  body.out .nts3d::after{background:linear-gradient(rgba(35,14,45,0) 50%,rgba(35,14,45,.85) 82%)}}
+@media(max-width:700px){
+  .welcome{min-height:92px;margin-bottom:34px}.welcome h1{font-size:27px}
+  body.in .nts3d{height:256px}}
+
+/* small pages: password reset and certificate check fill the screen with the scene; the policy pages have a strip on top */
+body[data-scene]{--navy:#a12c2f;--ink:var(--tx);--muted:var(--mu);--border:var(--fd)}
+body[data-scene=emblem] .nts3d{position:fixed;inset:0}
+body[data-scene=emblem]>main{position:relative;z-index:1;border:0;box-shadow:0 40px 80px -30px rgba(35,14,45,.8);animation:swing .7s cubic-bezier(.2,.8,.2,1) both}
+body[data-scene=band] .nts3d{height:240px}
+body[data-scene=band]>main{position:relative;z-index:1;padding-top:276px}
+body[data-scene=band]>main>p:first-child{position:absolute;top:24px;margin:0}body[data-scene=band]>main>p:first-child a{display:inline-block;padding:8px 16px;border-radius:6px;background:#fff;color:#94262a;font-weight:600;text-decoration:none}
+body[data-scene=band] h1{font-size:clamp(34px,6vw,48px);line-height:1.05}
