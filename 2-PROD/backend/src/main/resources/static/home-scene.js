@@ -94,7 +94,7 @@ window.NTSScene = (function () {
       uniforms, extensions: {derivatives: true},
       vertexShader: 'varying vec3 vPos; varying vec3 vNormal2; void main(){ vPos = position; vNormal2 = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
       fragmentShader: SKY + `
-        varying vec3 vPos; varying vec3 vNormal2;
+        varying vec3 vPos; varying vec3 vNormal2; uniform vec3 uLamp;
         void main(){
           vec3 n = normalize(vNormal2);
           vec3 toEye = cameraPosition - vPos;
@@ -103,7 +103,10 @@ window.NTSScene = (function () {
           float front = max(dot(n, normalize(vec3(-.45,.5,.75))), 0.);
           vec3 shade = mix(vec3(.030,.062,.165), vec3(.085,.170,.360), uDay);
           vec3 lit = mix(vec3(.640,.170,.180), vec3(.960,.640,.300), uDay);
-          vec3 c = shade + lit * sun * .85 + mix(vec3(.060,.070,.190), vec3(.200,.260,.400), uDay) * front;
+          vec3 c = shade + lit * sun * .85 + mix(vec3(.170,.095,.230), vec3(.200,.260,.400), uDay) * front;
+          // the traveller's light on the slope around it
+          float lamp = length(vPos - uLamp);
+          c += vec3(1.,.52,.18) * (.55 / (1. + lamp * lamp * .035)) * mix(1., .35, uDay);
           // contour lines, faded out where they would be thinner than a pixel
           float level = vPos.y * .62, w = fwidth(level);
           float line = 1. - smoothstep(0., 1.3, abs(fract(level - .5) - .5) / max(w, .0001));
@@ -297,7 +300,7 @@ window.NTSScene = (function () {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.4;
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, .5, 900);
-    const uniforms = {uDay: {value: 0}, uSun: {value: new THREE.Vector3(.16, .075, -1).normalize()}};
+    const uniforms = {uDay: {value: 0}, uSun: {value: new THREE.Vector3(.16, .075, -1).normalize()}, uLamp: {value: new THREE.Vector3(0, -999, 0)}};
     scene.environment = environment(renderer);
     const sky = buildSky(uniforms);
     scene.add(sky, buildTerrain(uniforms, small));
@@ -372,6 +375,7 @@ window.NTSScene = (function () {
       const reached = ease(clamp((spin % 16) / 13));
       route.lit.geometry.setDrawRange(0, Math.floor(reached * route.steps) * route.perStep);
       route.traveller.position.copy(route.curve.getPoint(reached)).y += .5;
+      uniforms.uLamp.value.copy(route.traveller.position).y += 1.5;
       route.traveller.visible = Math.cos(.35 + reached * 5.75) > -.2;
       waveFlags(route.markers, camera.position, spin);
       birds.update(spin + 4);
@@ -484,6 +488,7 @@ window.NTSScene = (function () {
       route.lit.geometry.setDrawRange(0, Math.floor(reached * route.steps) * route.perStep);
       route.traveller.visible = leave > .75;
       route.traveller.position.copy(route.curve.getPoint(clamp(reached))).y += .5;
+      uniforms.uLamp.value.copy(route.traveller.position).y += 1.5;
       for (const {userData: {flag, stop: at}} of route.markers) flag.material.color.copy(reached >= at - .03 ? gold : red);
       waveFlags(route.markers, eye, spin);
       birds.update(spin + 4);

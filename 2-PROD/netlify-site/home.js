@@ -72,6 +72,14 @@
   addEventListener('resize', onScroll);
   onScroll();
 
+  for (const card of document.querySelectorAll('.course')) {
+    card.addEventListener('pointermove', event => {
+      const box = card.getBoundingClientRect();
+      card.style.setProperty('--mx', event.clientX - box.left + 'px');
+      card.style.setProperty('--my', event.clientY - box.top + 'px');
+    }, {passive: true});
+  }
+
   if (!calm && matchMedia('(hover:hover) and (pointer:fine)').matches) {
     for (const card of document.querySelectorAll('[data-tilt]')) {
       card.addEventListener('pointermove', event => {

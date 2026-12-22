@@ -98,6 +98,6 @@ Interns and employees upload certificates and experience letters. They are saved
 - The four new tables (`education`, `experience`, `work_logs`, `sheet_links`) are created automatically on the next start.
   No manual SQL is needed and existing tables are untouched.
 - Deploy these together with `index.html`: `home.css`, `home.js`, `home-scene.js`, `home-objects.js`, `smooth-scroll.js` and the `assets/vendor/` folder (GSAP, three.js, Lenis). `home.css` is required; without the scripts the page still works, just without 3D and smooth scrolling.
-- Deploy `portal-3d.css`, `portal-3d.js` and `home-scene.js` together with `login.html`, `reset-password.html`, `verify-certificate.html`, `privacy.html` and `terms.html`. They only change the look. The copies in the backend's `static/` folder must stay the same as these.
+- Deploy `portal-3d.css`, `portal-3d.js`, `home-scene.js` and `assets/contours.svg` together with `login.html`, `reset-password.html`, `verify-certificate.html`, `privacy.html` and `terms.html`. They only change the look. The copies in the backend's `static/` folder must stay the same as these.
 - Deploy `profile.js` together with `login.html` (it is in `netlify-site/`, and for nginx copy it to `/var/www/narayanadritechnology.com/`).
 - After deploying, test one real upload through the live site. If the browser shows 413 or 502, tell me which one.
