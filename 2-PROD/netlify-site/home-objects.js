@@ -244,7 +244,7 @@ window.NTSObjects = (function () {
         scene, camera,
         update(time) {
           // far enough back to show the whole coast on tall and wide canvases
-          const back = Math.max(1, 1.02 / (canvas.clientWidth / canvas.clientHeight));
+          const back = Math.max(1, 1.16 / (canvas.clientWidth / canvas.clientHeight));
           camera.position.set(-.7, 18.5 * back, 1.6 + 13 * back);
           camera.lookAt(-.7, 0, 1.6);
           group.rotation.y = calm ? -.12 : Math.sin(time * .35) * .16 - .06;
