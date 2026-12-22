@@ -219,6 +219,8 @@ header.st .nv ul.n a{color:var(--tx)}.nv ul.n a:hover,.nv ul.n a.on{color:var(--
 .hero{position:relative;min-height:690px;overflow:hidden;background:#111;color:#fff;display:flex;align-items:center;padding:170px 0 170px}
 .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero:before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:1}
+/* birds: above the video's dark overlay, below the text, and faint on the text side */
+#birds{position:absolute!important;inset:0;z-index:1;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.3) 42%,#000 54%);mask-image:linear-gradient(90deg,rgba(0,0,0,.3) 42%,#000 54%)}
 .hero .c{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;width:100%}
 .hero h6{font-size:14px;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
 .hero h1{font-size:clamp(30px,4.2vw,44px);text-transform:uppercase;margin-bottom:18px}
@@ -285,7 +287,7 @@ footer{padding:36px 0 100px;text-align:center;color:var(--mu);font-size:14px;bor
 <button class="mt" id="mt" aria-expanded="false">Menu</button></div></header>
 
 <main id="top">
-<section class="hero"><video id="bgv" autoplay muted loop playsinline aria-hidden="true"></video><div class="c"><div>
+<section class="hero"><video id="bgv" autoplay muted loop playsinline aria-hidden="true"></video><div id="birds" aria-hidden="true"></div><div class="c"><div>
 <h6>Hello</h6><h1>Welcome to NTS</h1>
 <ul class="hl"><li><b>Narayanadri Technology Solutions</b></li><li>Development Centre: <em>Bengaluru</em></li><li>Training &amp; Intern Placements: <em>Bengaluru, Tirupati, Nellore</em></li></ul>
 <p>Hands-on software training. Write code from day one, build real projects and prepare for interviews with working developers.</p>
@@ -434,4 +436,5 @@ fetch('https://docs.google.com/forms/d/e/1FAIpQLSfzInmLBHA5CrkMyKQvbEsOHmFzyp7Rl
 <script src="assets/vendor/gsap.min.js?v=3.15.1"></script>
 <script src="assets/vendor/ScrollTrigger.min.js?v=3.15.1"></script>
 <script src="animations.js?v=1"></script>
+<script src="hero-birds.js?v=1"></script>
 </body></html>
