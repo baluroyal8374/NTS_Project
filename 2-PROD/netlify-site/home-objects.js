@@ -157,7 +157,7 @@ window.NTSObjects = (function () {
     const shape = new THREE.Shape(COAST.map(point => new THREE.Vector2(...project(point))));
     const land = new THREE.ExtrudeGeometry(shape, {depth: .5, bevelThickness: .05, bevelSize: .04, bevelSegments: 2});
     land.rotateX(-Math.PI / 2);
-    add(group, land, NTSScene.metal(0x10295f, .2, .5), 0, -.55);
+    add(group, land, NTSScene.metal(0xf0a02a, .45, .42), 0, -.55);
     const pins = {}, places = Object.entries(BRANCHES).map(([name, place]) => {
       const [x, y] = project(place), pin = new THREE.Group();
       add(pin, new THREE.ConeGeometry(.2, .85, 24), paint.red, 0, .42).rotation.x = Math.PI;
@@ -175,7 +175,7 @@ window.NTSObjects = (function () {
     const beads = [[0, 1], [0, 2], [1, 2]].map(([a, b], i) => {
       const from = places[a].position, to = places[b].position, lift = .7 + from.distanceTo(to) * .3;
       const at = t => [from.x + (to.x - from.x) * t, .08 + Math.sin(t * Math.PI) * lift, from.z + (to.z - from.z) * t];
-      add(group, tube(at, .03, 60), paint.gold);
+      add(group, tube(at, .03, 60), paint.white);
       return {at, bead: add(group, new THREE.SphereGeometry(.1, 16, 12), paint.glow), offset: i * .33};
     });
     return {
@@ -255,9 +255,9 @@ window.NTSObjects = (function () {
           group.updateMatrixWorld(true);
           for (const label of labels) {
             // Bengaluru is named on its left, the two eastern branches on the seaward side
-            const west = label.dataset.pin === 'Bengaluru';
+            const west = label.dataset.pin === 'Bengaluru', apart = {Nellore: -14, Tirupati: 14}[label.dataset.pin] || 0;
             point.set(0, 1, 0).applyMatrix4(pins[label.dataset.pin].matrixWorld).project(camera);
-            label.style.transform = `translate(${(point.x + 1) / 2 * canvas.clientWidth + (west ? -16 : 16)}px,${(1 - point.y) / 2 * canvas.clientHeight}px) translate(${west ? -100 : 0}%,-50%)`;
+            label.style.transform = `translate(${(point.x + 1) / 2 * canvas.clientWidth + (west ? -16 : 16)}px,${(1 - point.y) / 2 * canvas.clientHeight + apart}px) translate(${west ? -100 : 0}%,-50%)`;
           }
         }
       });

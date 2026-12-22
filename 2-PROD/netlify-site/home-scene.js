@@ -67,13 +67,25 @@ window.NTSScene = (function () {
       side: THREE.BackSide, depthWrite: false, uniforms,
       vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
       fragmentShader: SKY + `
-        varying vec3 vDir;
+        varying vec3 vDir; uniform float uTime;
+        float hash2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5); }
+        float soft(vec2 p){
+          vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+          return mix(mix(hash2(i), hash2(i + vec2(1.,0.)), f.x), mix(hash2(i + vec2(0.,1.)), hash2(i + vec2(1.,1.)), f.x), f.y);
+        }
         float rnd(vec3 p){ return fract(sin(dot(p, vec3(12.98,78.23,37.72))) * 43758.5); }
         void main(){
           vec3 d = normalize(vDir);
           vec3 c = sky(d);
           float disc = smoothstep(.9966, .9972, dot(d, uSun));
           c = mix(c, mix(vec3(1.,.80,.46), vec3(1.,.97,.88), uDay), disc);
+          // long, low clouds, lit from below by the sun
+          vec2 q = d.xz / (abs(d.y) + .14) * vec2(.9, 1.5) + vec2(uTime * .012, 0.);
+          float cloud = soft(q) * .5 + soft(q * 2.3 + 4.) * .3 + soft(q * 5.1) * .2;
+          cloud = smoothstep(.5, .82, cloud) * smoothstep(.02, .12, d.y) * smoothstep(.75, .25, d.y);
+          float near = pow(max(dot(d, uSun), 0.), 5.);
+          vec3 lit = mix(mix(vec3(.46,.16,.27), vec3(1.,.62,.34), near), vec3(1.,.97,.93), uDay);
+          c = mix(c, lit, cloud * .62);
           vec3 cell = floor(d * 130.);
           float star = step(.9975, rnd(cell)) * smoothstep(.5, .1, length(fract(d * 130.) - .5));
           c += star * smoothstep(.22, .6, d.y) * (1. - uDay) * .8;
@@ -125,6 +137,27 @@ window.NTSScene = (function () {
   const metal = (hex, metalness, roughness, more) => new THREE.MeshStandardMaterial({color: color(hex), metalness, roughness, ...more});
   const flat = (hex, more) => new THREE.MeshBasicMaterial({color: color(hex), toneMapped: false, ...more});
 
+  let glowMap;
+  function glow(size, hex = 0xffffff) {
+    if (!glowMap) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 64;
+      const pen = canvas.getContext('2d'), light = pen.createRadialGradient(32, 32, 0, 32, 32, 32);
+      light.addColorStop(0, '#fff');
+      light.addColorStop(.18, 'rgba(255,236,190,1)');
+      light.addColorStop(.4, 'rgba(255,176,60,.4)');
+      light.addColorStop(1, 'rgba(255,150,40,0)');
+      pen.fillStyle = light;
+      pen.fillRect(0, 0, 64, 64);
+      glowMap = new THREE.CanvasTexture(canvas);
+    }
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowMap, color: hex, transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending
+    }));
+    sprite.scale.setScalar(size);
+    return sprite;
+  }
+
   /* ---------- emblem ---------- */
   function letterShape(path) {
     const shape = new THREE.Shape();
@@ -162,7 +195,7 @@ window.NTSScene = (function () {
     const emblem = new THREE.Group(), letters = [];
     const white = metal(0xf4f6ff, .35, .22);
     const gold = metal(0xf5a425, .8, .26);
-    const navy = metal(0x1c4596, .55, .32);
+    const navy = metal(0x16377f, .6, .3);
 
     const globe = new THREE.Group();
     globe.add(new THREE.Mesh(new THREE.SphereGeometry(5, small ? 40 : 64, small ? 28 : 44), navy));
@@ -216,7 +249,9 @@ window.NTSScene = (function () {
     const band = new THREE.Mesh(ribbon, gold.clone());
     band.material.side = THREE.DoubleSide;
     orbit.add(band);
-    const comet = new THREE.Mesh(new THREE.SphereGeometry(.42, 20, 14), flat(0xfff0c8));
+    // a spark that runs along the orbit and lights the letters as it passes
+    const comet = new THREE.Group();
+    comet.add(new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 12), flat(0xfff4d8)), glow(3.6), new THREE.PointLight(0xffa63d, 3.2, 13, 1.4));
     orbit.add(comet);
     orbit.rotation.set(.2, 0, .27);
     emblem.add(orbit);
@@ -249,17 +284,8 @@ window.NTSScene = (function () {
       return marker;
     });
 
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 64;
-    const pen = canvas.getContext('2d'), glow = pen.createRadialGradient(32, 32, 0, 32, 32, 32);
-    glow.addColorStop(0, '#fff');
-    glow.addColorStop(.18, 'rgba(255,236,190,1)');
-    glow.addColorStop(.4, 'rgba(255,176,60,.4)');
-    glow.addColorStop(1, 'rgba(255,150,40,0)');
-    pen.fillStyle = glow;
-    pen.fillRect(0, 0, 64, 64);
-    const traveller = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false, depthTest: false, toneMapped: false}));
-    traveller.scale.setScalar(4.2);
+    const traveller = glow(4.6);
+    traveller.material.depthTest = false;
     group.add(traveller);
     return {group, curve, lit, markers, traveller, steps: tubular, perStep: radial * 6};
   }
@@ -293,6 +319,86 @@ window.NTSScene = (function () {
     return {mesh, update};
   }
 
+  /* A lake in the valley. While mirror() is called it shows a true reflection, drawn at reduced size
+     from a camera below the surface; otherwise it reflects the sky colours only. */
+  const LAKE = 1;
+  function buildLake(uniforms, small) {
+    const target = new THREE.WebGLRenderTarget(small ? 420 : 900, small ? 420 : 560);
+    const below = new THREE.PerspectiveCamera(), place = new THREE.Matrix4(), aim = new THREE.Vector3();
+    const own = {uMirror: {value: target.texture}, uHas: {value: 0}, uPlace: {value: place}};
+    const lake = new THREE.Mesh(new THREE.PlaneGeometry(900, 700).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+      uniforms: Object.assign(own, uniforms),
+      vertexShader: 'uniform mat4 uPlace; varying vec3 vPos; varying vec4 vAt; void main(){ vec4 w = modelMatrix * vec4(position,1.); vPos = w.xyz; vAt = uPlace * w; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: SKY + `
+        uniform sampler2D uMirror; uniform float uHas; uniform float uTime; varying vec3 vPos; varying vec4 vAt;
+        void main(){
+          vec3 ray = vPos - cameraPosition;
+          float dist = length(ray);
+          vec3 d = ray / dist;
+          float calmness = 1. / (1. + dist * .035);
+          vec2 wave = vec2(
+            sin(vPos.x * .9 + vPos.z * .5 + uTime * 1.1) + sin(vPos.z * 1.7 - uTime * 1.4) * .7,
+            sin(vPos.z * 1.3 + uTime * 1.3) + sin(vPos.x * .6 - vPos.z * 2.1 + uTime) * .7);
+          vec3 up = normalize(vec3(wave.x * .02, 1., wave.y * .035));
+          vec3 r = reflect(d, up);
+          vec3 c = sky(vec3(r.x, abs(r.y), r.z));
+          vec2 at = vAt.xy / vAt.w + wave * vec2(.004, .011) * calmness;
+          c = mix(c, texture2D(uMirror, clamp(at, .002, .998)).rgb, uHas);
+          float facing = pow(1. - max(-d.y, 0.), 2.2);
+          c = mix(mix(vec3(.035,.050,.150), vec3(.100,.240,.440), uDay), c, .34 + .6 * facing);
+          c += vec3(1.,.66,.32) * pow(max(dot(r, uSun), 0.), 260.) * .9;
+          float haze = 1. - exp(-pow(dist / 185., 2.));
+          gl_FragColor = vec4(mix(c, sky(vec3(d.x, .02, d.z)), haze), 1.);
+        }`
+    }));
+    lake.position.set(0, LAKE, -100);
+    const bias = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
+    // shift: the camera's view offset, as parts of the screen
+    function mirror(renderer, scene, camera, look, shiftX, shiftY) {
+      below.fov = camera.fov;
+      below.aspect = camera.aspect;
+      below.near = camera.near;
+      below.far = camera.far;
+      below.position.set(camera.position.x, 2 * LAKE - camera.position.y, camera.position.z);
+      below.lookAt(aim.set(look.x, 2 * LAKE - look.y, look.z));
+      below.setViewOffset(1000, 1000, shiftX * 1000, -shiftY * 1000, 1000, 1000);
+      below.updateMatrixWorld();
+      place.copy(bias).multiply(below.projectionMatrix).multiply(below.matrixWorldInverse);
+      lake.visible = false;
+      renderer.setRenderTarget(target);
+      renderer.render(scene, below);
+      renderer.setRenderTarget(null);
+      lake.visible = true;
+    }
+    return {lake, mirror, amount: own.uHas};
+  }
+
+  /* Golden dust drifting up through the light. */
+  function buildDust(count) {
+    const spots = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      spots[i * 3] = (hash(i, 1) - .5) * 64;
+      spots[i * 3 + 1] = hash(i, 2) * 26;
+      spots[i * 3 + 2] = 14 + hash(i, 4) * 46;
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(spots, 3));
+    return new THREE.Points(geometry, new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: {uTime: {value: 0}, uSize: {value: 1}, uShow: {value: 1}},
+      vertexShader: `uniform float uTime; uniform float uSize; varying float vOn;
+        void main(){
+          vec3 p = position;
+          p.y = mod(p.y + uTime * (.35 + fract(p.x) * .5), 26.) + 1.;
+          p.x += sin(uTime * .4 + p.z) * 1.4;
+          vOn = (.35 + .65 * pow(.5 + .5 * sin(uTime * 1.7 + p.x * 3.), 2.)) * smoothstep(1., 5., p.y) * smoothstep(27., 18., p.y);
+          vec4 v = modelViewMatrix * vec4(p, 1.);
+          gl_PointSize = uSize * (.5 + fract(p.z * 7.)) * 130. / -v.z;
+          gl_Position = projectionMatrix * v;
+        }`,
+      fragmentShader: 'uniform float uShow; varying float vOn; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(1.,.76,.38, smoothstep(.5, 0., d) * vOn * uShow * .8); }'
+    }));
+  }
+
   /* ---------- the world, shared by the home page and the portal ---------- */
   function buildWorld(canvas, small) {
     const renderer = new THREE.WebGLRenderer({canvas, antialias: true});
@@ -300,7 +406,7 @@ window.NTSScene = (function () {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.4;
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, .5, 900);
-    const uniforms = {uDay: {value: 0}, uSun: {value: new THREE.Vector3(.16, .075, -1).normalize()}, uLamp: {value: new THREE.Vector3(0, -999, 0)}};
+    const uniforms = {uDay: {value: 0}, uSun: {value: new THREE.Vector3(.16, .075, -1).normalize()}, uLamp: {value: new THREE.Vector3(0, -999, 0)}, uTime: {value: 0}};
     scene.environment = environment(renderer);
     const sky = buildSky(uniforms);
     scene.add(sky, buildTerrain(uniforms, small));
@@ -311,7 +417,15 @@ window.NTSScene = (function () {
     key.position.set(-14, 18, 30);
     rim.position.set(12, 8, -30);
     scene.add(key, rim);
-    return {renderer, scene, camera, uniforms, sky, logo, route, birds};
+    const water = buildLake(uniforms, small), dust = buildDust(small ? 70 : 150);
+    dust.material.uniforms.uSize.value = Math.min(devicePixelRatio || 1, 2);
+    // the sun's glow behind the logo
+    const halo = glow(46, 0xff9a50);
+    halo.position.set(4, 1, -16);
+    halo.material.opacity = .5;
+    logo.emblem.add(halo);
+    scene.add(water.lake, dust);
+    return {renderer, scene, camera, uniforms, sky, logo, route, birds, water, dust, halo};
   }
 
   function idle(logo, spin) {
@@ -335,8 +449,9 @@ window.NTSScene = (function () {
      'emblem' is the logo before the hills, 'band' is a wide, shallow strip of the same scene,
      'hills' is that strip without the logo, and an empty name pauses it. Drawn at 30 frames a second to leave the computer free for work. */
   function backdrop({canvas, view, day}) {
-    const {renderer, scene, camera, uniforms, sky, logo, route, birds} = buildWorld(canvas, true);
+    const {renderer, scene, camera, uniforms, sky, logo, route, birds, water, dust} = buildWorld(canvas, true);
     let width = 0, height = 0, before = 0, spin = 0, shown = true;
+    const look = new THREE.Vector3(0, 9, 38);
     uniforms.uDay.value = day;
     route.traveller.scale.setScalar(6);
     function frame(delta) {
@@ -364,7 +479,7 @@ window.NTSScene = (function () {
         const fit = (wide ? 34 : 12.4) / (Math.tan(19 * Math.PI / 180) * camera.aspect);
         camera.fov = 38;
         camera.position.set(Math.sin(spin * .2) * 2.5, 8.5, 38 + clamp(fit, 30, 84));
-        camera.lookAt(0, 9, 38);
+        camera.lookAt(look);
         const lift = camera.aspect < .6 ? .33 : camera.aspect < .95 ? .15 : 0;
         camera.setViewOffset(width, height, wide ? -.33 * width : 0, lift * height, width, height);
         logo.emblem.position.x = 0;
@@ -379,6 +494,12 @@ window.NTSScene = (function () {
       route.traveller.visible = Math.cos(.35 + reached * 5.75) > -.2;
       waveFlags(route.markers, camera.position, spin);
       birds.update(spin + 4);
+      uniforms.uTime.value = dust.material.uniforms.uTime.value = spin;
+      water.amount.value = shape === 'emblem' ? 1 : 0;
+      if (shape === 'emblem') {
+        const {offsetX, offsetY} = camera.view;
+        water.mirror(renderer, scene, camera, look, offsetX / width, offsetY / height);
+      }
       renderer.render(scene, camera);
     }
     function loop(now) {
@@ -395,7 +516,7 @@ window.NTSScene = (function () {
   function start({stage, canvas, calm, onStop, onReady}) {
     const small = matchMedia('(max-width:900px)').matches;
     let ratio = Math.min(devicePixelRatio || 1, small ? 1.75 : 2);
-    const {renderer, scene, camera, uniforms, sky, logo, route, birds} = buildWorld(canvas, small);
+    const {renderer, scene, camera, uniforms, sky, logo, route, birds, water, dust, halo} = buildWorld(canvas, small);
 
     let width = 0, height = 0;
     function resize() {
@@ -426,6 +547,12 @@ window.NTSScene = (function () {
     }
 
     const gold = color(0xf5a425), red = color(0xa12c2f);
+    // The opening: the sun comes up while the globe grows, the letters fly in and the orbit closes.
+    let opening = scrolled() > .05 ? 9 : 0;
+    const arrive = (from, length) => {
+      const t = clamp((opening - from) / length) - 1;
+      return 1 + 2.1 * t * t * t + 1.1 * t * t;  // lands with a slight overshoot
+    };
     let place = scrolled(), pointerX = 0, pointerY = 0, tiltX = 0, tiltY = 0, spin = 0, stop = -2;
     function frame(time, delta) {
       resize();
@@ -441,12 +568,16 @@ window.NTSScene = (function () {
       const along = mix(STOPS[from], STOPS[from + 1], climb - from);
       const day = clamp((settled - .6) / (last - .6));
       uniforms.uDay.value = ease(day);
-      uniforms.uSun.value.set(.16, mix(.075, .2, day), -1).normalize();
+      opening += delta;
+      const dawn = ease(clamp(opening / 2.8));
+      uniforms.uSun.value.set(.16, mix(mix(-.1, .085, dawn), .2, day), -1).normalize();
+      halo.material.opacity = .5 * dawn;
 
       climbView(along);
       const fit = portrait ? 12.4 / (Math.tan(camera.fov * Math.PI / 360) * camera.aspect) : 38;
       heroEye.set(0, 8.5, 38 + Math.min(fit, 84));
       heroLook.set(0, 10.4, 38);
+      heroEye.z += (1 - ease(clamp(opening / 3.2))) * 16;
       if (leave < 1) {
         // straight through the emblem, then turn towards the path
         const go = leave * leave * (3 - 2 * leave);
@@ -473,12 +604,18 @@ window.NTSScene = (function () {
       const open = ease(clamp((leave - .12) / .4));
       logo.emblem.visible = leave < .8;
       logo.letters.forEach((letter, i) => {
-        const home = letter.userData.home;
-        letter.position.set(home.x + (i - 1) * open * 16, home.y + (i === 1 ? open * 15 : 0), home.z + open * 3);
-        letter.rotation.set(i === 1 ? -open * 1.2 : 0, (i - 1) * open * 1.3, 0);
+        const home = letter.userData.home, away = 1 - arrive(.5 + i * .22, 1.3);
+        letter.position.set(
+          home.x + (i - 1) * open * 16 + (i - 1) * away * 14,
+          home.y + (i === 1 ? open * 15 : 0) + (i === 1 ? away * 16 : away * -4),
+          home.z + open * 3 + away * 12);
+        letter.rotation.set(i === 1 ? -open * 1.2 - away * 2.4 : 0, (i - 1) * (open * 1.3 + away * 2.6), 0);
+        letter.scale.setScalar(clamp(1.15 - away, .001, 1));
       });
-      logo.globe.scale.setScalar(Math.max(.001, 1 - open));
-      logo.orbit.scale.setScalar(1 + open * 1.4);
+      logo.globe.scale.setScalar(Math.max(.001, (1 - open) * arrive(.1, 1.3)));
+      const ring = arrive(1, 1.5);
+      logo.orbit.scale.setScalar(Math.max(.001, ring * (1 + open * 1.4)));
+      logo.orbit.rotation.set(.2 + (1 - ring) * 2.2, 0, .27 + (1 - ring) * 1.6);
       spin += delta;
       idle(logo, spin);
       logo.emblem.rotation.y += tiltX * .3;
@@ -492,11 +629,17 @@ window.NTSScene = (function () {
       for (const {userData: {flag, stop: at}} of route.markers) flag.material.color.copy(reached >= at - .03 ? gold : red);
       waveFlags(route.markers, eye, spin);
       birds.update(spin + 4);
+      uniforms.uTime.value = dust.material.uniforms.uTime.value = spin;
+      // the true reflection is only drawn while the logo stands over the lake
+      const near = plain ? 0 : 1 - clamp(leave * 1.6);
+      dust.material.uniforms.uShow.value = 1 - clamp(leave * 1.6);
+      water.amount.value = near;
+      if (near > 0) water.mirror(renderer, scene, camera, look, shiftX / width, shiftY / height);
       renderer.render(scene, camera);
 
       const now = Math.round(target) - 1;
-      const near = Math.abs(target - Math.round(target)) < .36 || target > last ? Math.min(now, last - 1) : -1;
-      if (near !== stop) onStop(stop = near);
+      const at = Math.abs(target - Math.round(target)) < .36 || target > last ? Math.min(now, last - 1) : -1;
+      if (at !== stop) onStop(stop = at);
     }
 
     if (!calm && matchMedia('(hover:hover) and (pointer:fine)').matches) addEventListener('pointermove', event => {
@@ -505,7 +648,7 @@ window.NTSScene = (function () {
     }, {passive: true});
 
     // Draw only while the stage is on screen; use fewer pixels if the device can't keep up.
-    let running = false, before = 0, slow = 0, counted = 0;
+    let running = false, before = 0, slow = 0, counted = 0, plain = false;
     function loop(now) {
       if (!running) return;
       const elapsed = (now - before) / 1000;
@@ -516,6 +659,7 @@ window.NTSScene = (function () {
         if (counted >= 60) {
           if (slow > 25 && ratio > .8) {
             ratio = Math.max(.8, ratio * .75);
+            plain = true;  // and skip the drawn reflection
             width = 0;
           }
           counted = slow = 0;

@@ -1,5 +1,5 @@
 /* The home page's look for the login page and portal: sunrise scene, plum and red in place of blue and black. */
-:root{--bg:#f7f4f6;--soft:#faf6f8;--tx:#241a2b;--mu:#675a70;--bd:#e6dde4;--fd:#c9bac6;--ac:#a12c2f;--ach:#86211f;--sel:#fbe9e4;--sltx:#94262a;--navy:#4b1c40;--navd:#331533;--gold:#f5a425}
+:root{--bg:#f7f4f9;--soft:#faf7fb;--tx:#241a2b;--mu:#675a70;--bd:#e6dde4;--fd:#c9bac6;--ac:#a12c2f;--ach:#86211f;--sel:#fbe9e4;--sltx:#94262a;--navy:#3c1a44;--navd:#2a1539;--gold:#f5a425}
 @media(prefers-color-scheme:dark){:root{--bg:#241326;--card:#321c34;--soft:#2b172d;--tx:#f7eef4;--mu:#ccb6c8;--bd:#4b3050;--fd:#755379;--ac:#bb393b;--ach:#d04c4c;--sel:#5a2a45;--sltx:#ffd9a0}}
 body{font-family:"Anek Latin",Poppins,system-ui,sans-serif;font-size:16px}
 .nts3d{position:absolute;inset:0 0 auto;z-index:0;overflow:hidden;background:linear-gradient(#2a1440,#7c2b3f 55%,#e2703a)}
