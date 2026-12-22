@@ -330,7 +330,11 @@ var io=new IntersectionObserver(function(en){if(!en[0].isIntersecting)return;io.
 function data(){var g=function(i){return document.getElementById(i).value.trim()};
 return 'Hi NTS, I want to enquire.\nName: '+g('n')+'\nPhone: '+g('p')+'\nEmail: '+g('e')+'\nCourse: '+g('cs')+'\nBranch: '+g('b')+'\nMessage: '+g('m')}
 var msg=document.getElementById('msg');
-function ok(){var f=document.getElementById('f');if(!f.reportValidity())return false;return true}
+/* Same rules as the Google Form: it drops entries that break them, and the page cannot see its reply. */
+function ok(){var n=document.getElementById('n'),e=document.getElementById('e');
+n.setCustomValidity(n.value&&!n.value.trim()?'Enter your name':'');
+e.setCustomValidity(e.value&&!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(e.value.trim())?'Enter a valid email address, for example name@gmail.com':'');
+return document.getElementById('f').reportValidity()}
 document.getElementById('wa').onclick=function(){if(ok())window.open('https://wa.me/917892928830?text='+encodeURIComponent(data()),'_blank')};
 function mk(){var t=new Date(),p=function(n){return('0'+n).slice(-2)};return 'NTS-'+t.getFullYear()+p(t.getMonth()+1)+p(t.getDate())+'-'+Math.random().toString(36).slice(2,6).toUpperCase()}
 document.getElementById('sub').onclick=function(){if(!ok())return;
