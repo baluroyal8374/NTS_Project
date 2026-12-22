@@ -28,6 +28,18 @@
     timer = setTimeout(() => document.documentElement.classList.remove('turn'), 900);
   }).observe(app, {childList: true});
 
+  // A soft glow spreads from the point where a button is pressed. It never changes what the button does.
+  document.addEventListener('pointerdown', event => {
+    const button = event.target.closest && event.target.closest('.b,.g,.box .go,body[data-scene] button');
+    if (!button || button.disabled) return;
+    const box = button.getBoundingClientRect(), glow = document.createElement('i');
+    glow.className = 'touch';
+    glow.style.left = event.clientX - box.left + 'px';
+    glow.style.top = event.clientY - box.top + 'px';
+    glow.addEventListener('animationend', () => glow.remove());
+    button.append(glow);
+  }, {passive: true});
+
   const load = src => new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = src;
@@ -41,7 +53,7 @@
       const test = document.createElement('canvas');
       if (!(test.getContext('webgl2') || test.getContext('webgl'))) return;
       await load('assets/vendor/three.min.js?v=134');
-      await load('home-scene.js?v=1');
+      await load('home-scene.js?v=2');
       // The sky follows the clock: dawn and dusk colours, brighter through the working day.
       const hour = new Date().getHours() + new Date().getMinutes() / 60;
       NTSScene.backdrop({canvas, view, day: Math.max(0, .42 * Math.sin((hour - 6) / 12 * Math.PI))});

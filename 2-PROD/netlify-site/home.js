@@ -29,7 +29,7 @@
   async function start3d() {
     try {
       await load('assets/vendor/three.min.js?v=134');
-      await Promise.all([load('home-scene.js?v=1'), load('home-objects.js?v=1')]);
+      await Promise.all([load('home-scene.js?v=2'), load('home-objects.js?v=2')]);
       NTSScene.start({
         stage, canvas: document.getElementById('scene'), calm, onStop: showStop,
         onReady: () => root.classList.add('ready3d')
@@ -94,21 +94,33 @@
     }
   }
 
+  // A soft glow spreads from the point where a button is pressed. It never changes what the button does.
+  document.addEventListener('pointerdown', event => {
+    const button = event.target.closest && event.target.closest('.btn,.nv ul a.lg');
+    if (!button || button.disabled) return;
+    const box = button.getBoundingClientRect(), glow = document.createElement('i');
+    glow.className = 'touch';
+    glow.style.left = event.clientX - box.left + 'px';
+    glow.style.top = event.clientY - box.top + 'px';
+    glow.addEventListener('animationend', () => glow.remove());
+    button.append(glow);
+  }, {passive: true});
+
   if (!window.gsap || !window.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
   const blocks = gsap.utils.toArray('.rise');
   const hidden = calm ? {opacity: 0} : {opacity: 0, y: 70, rotationX: -28, transformPerspective: 900, transformOrigin: '50% 100%'};
   gsap.set(blocks, hidden);
   const reveal = (items, options) => gsap.to(items, {
-    opacity: 1, y: 0, rotationX: 0, duration: .9, ease: 'power3.out', overwrite: true, clearProps: 'opacity,transform', ...options
+    opacity: 1, y: 0, rotationX: 0, duration: .65, ease: 'power3.out', overwrite: true, clearProps: 'opacity,transform', ...options
   });
   ScrollTrigger.batch(blocks, {
-    start: 'top 92%', once: true, onEnter: items => {
+    start: 'top 99%', once: true, onEnter: items => {
       // After a jump down the page, blocks already passed must not hold up the ones on screen.
       const passed = items.filter(item => item.getBoundingClientRect().bottom < 0);
       if (passed.length) reveal(passed, {duration: 0});
       const onScreen = items.filter(item => !passed.includes(item));
-      if (onScreen.length) reveal(onScreen, {stagger: .09});
+      if (onScreen.length) reveal(onScreen, {stagger: .06});
     }
   });
   // Late images and the FAQ change the page height. "true" waits for any scroll to finish first.

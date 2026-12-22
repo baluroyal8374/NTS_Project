@@ -38,6 +38,15 @@ window.NTSObjects = (function () {
     return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), segments, radius, 14, closed);
   }
 
+  // head and shoulders
+  function person(clothes, skin, size) {
+    const one = new THREE.Group();
+    add(one, new THREE.SphereGeometry(.62, 28, 20), skin, 0, .95);
+    add(one, new THREE.SphereGeometry(1.05, 32, 18, 0, Math.PI * 2, 0, Math.PI / 2), clothes, 0, -.6).scale.set(1, .95, .6);
+    one.scale.setScalar(size);
+    return one;
+  }
+
   /* Each builder fills a group about 4 units tall and may return a function that animates it. */
   const OBJECTS = {
     // a browser window that keeps writing its own code
@@ -126,6 +135,174 @@ window.NTSObjects = (function () {
         spark.position.set(.25, .75 + open * .75, 0);
         spark.scale.setScalar(.2 + open * .9);
         spark.rotation.y = time * 1.5;
+      };
+    },
+    // an online class: the trainer on a laptop, with three students joining
+    online(group) {
+      group.scale.setScalar(1.08);
+      const screen = new THREE.Group();
+      screen.position.set(0, .5, -.75);
+      screen.rotation.x = -.12;
+      group.add(screen);
+      add(screen, roundedBox(3.9, 2.6, .16, .16), paint.white);
+      add(screen, roundedBox(3.6, 2.3, .1, .1), paint.deep, 0, 0, .08);
+      const people = [person(paint.gold, paint.page, .62)];
+      add(screen, roundedBox(2.3, 1.95, .08, .1), paint.navy, -.5, 0, .14);
+      people[0].position.set(-.5, -.3, .3);
+      [paint.red, paint.gold, paint.white].forEach((material, i) => {
+        add(screen, roundedBox(.82, .57, .08, .07), paint.navy, 1.2, .69 - i * .69, .14);
+        const one = person(material, paint.page, .2);
+        one.position.set(1.2, .59 - i * .69, .22);
+        people.push(one);
+      });
+      screen.add(...people);
+      const base = add(group, roundedBox(4.1, 2.1, .16, .16), paint.white, 0, -.9, .42);
+      base.rotation.x = -Math.PI / 2;
+      add(group, roundedBox(3.5, 1, .04, .08), paint.deep, 0, -.81, .2).rotation.x = -Math.PI / 2;
+      add(group, roundedBox(1.1, .5, .04, .08), paint.page, 0, -.81, 1.1).rotation.x = -Math.PI / 2;
+      return time => people.forEach((one, i) => { one.rotation.z = Math.sin(time * 1.6 + i * 1.7) * .09; });
+    },
+    // a classroom: trainer at the board, students in front
+    classroom(group) {
+      group.scale.setScalar(1.05);
+      add(group, roundedBox(3.9, 2.2, .14, .12), paint.gold, 0, .75, -.9);
+      add(group, roundedBox(3.65, 1.95, .1, .08), paint.white, 0, .75, -.82);
+      const lines = [1.5, 2, 1.2].map((length, i) => {
+        const geometry = roundedBox(1, .15, .08, .05);
+        geometry.translate(.5, 0, 0);
+        const line = add(group, geometry, [paint.deep, paint.gold, paint.navy][i], -.5, 1.3 - i * .42, -.72);
+        line.userData.length = length;
+        return line;
+      });
+      const trainer = person(paint.red, paint.page, .5);
+      trainer.position.set(-1.35, .05, -.3);
+      group.add(trainer);
+      const students = [-1.25, 0, 1.25].map((x, i) => {
+        const one = person([paint.deep, paint.gold, paint.navy][i], paint.page, .42);
+        one.position.set(x, -1.05, 1.05);
+        group.add(one);
+        return one;
+      });
+      add(group, roundedBox(4, .16, .6, .06), paint.gold, 0, -1.45, 1.1);
+      return time => {
+        lines.forEach((line, i) => { line.scale.x = line.userData.length * Math.min(1, Math.max(.05, (time * .7) % 7 - i * .9)); });
+        trainer.rotation.y = Math.sin(time * .9) * .5;
+        students.forEach((one, i) => { one.rotation.z = Math.sin(time * 1.3 + i * 2) * .06; });
+      };
+    },
+    // a team's task board: one card keeps moving on to the next column
+    project(group) {
+      add(group, roundedBox(4.2, 3, .2, .18), paint.white);
+      [-1.33, 0, 1.33].forEach((x, i) => {
+        add(group, roundedBox(1.18, 2.6, .1, .1), paint.deep, x, 0, .12);
+        add(group, roundedBox(.8, .15, .08, .05), [paint.red, paint.gold, paint.navy][i], x, 1.05, .2);
+      });
+      [[-1.33, .55, 'gold'], [-1.33, -.1, 'white'], [0, -.1, 'red'], [1.33, .55, 'white'], [1.33, -.1, 'gold']]
+        .forEach(([x, y, material]) => add(group, roundedBox(.92, .5, .12, .08), paint[material], x, y, .22));
+      const card = add(group, roundedBox(.92, .5, .14, .08), paint.gold);
+      return time => {
+        const step = (time * .3) % 2, move = Math.min(1, Math.max(0, (step % 1) * 2 - .5)), ease = move * move * (3 - 2 * move);
+        card.position.set(-1.33 + (Math.floor(step) + ease) * 1.33, -.75, .26 + Math.sin(ease * Math.PI) * .7);
+      };
+    },
+    // an internship certificate with its seal
+    certificate(group) {
+      add(group, roundedBox(4, 2.9, .12, .12), paint.gold);
+      add(group, roundedBox(3.7, 2.6, .1, .06), paint.white, 0, 0, .06);
+      [[2, .24, .75, 'deep'], [2.7, .1, .3, 'navy'], [2.7, .1, .05, 'navy'], [1.1, .1, -.75, 'navy']]
+        .forEach(([width, height, y, material], i) => add(group, roundedBox(width, height, .06, .04), paint[material], i === 3 ? -.9 : 0, y, .13));
+      const seal = new THREE.Group();
+      seal.position.set(1, -.65, .24);
+      for (const side of [-1, 1]) add(seal, roundedBox(.26, 1, .06, .04), paint.red, side * .17, -.55, -.04).rotation.z = side * .26;
+      add(seal, new THREE.CylinderGeometry(.5, .5, .14, 14), paint.gold).rotation.x = Math.PI / 2;
+      const star = add(seal, new THREE.OctahedronGeometry(.24, 0), paint.glow, 0, 0, .12);
+      group.add(seal);
+      return time => {
+        star.rotation.z = time * .8;
+        seal.scale.setScalar(1 + Math.max(0, Math.sin(time * 1.6)) * .08);
+      };
+    },
+    // the final-year project: an idea above its written report
+    report(group) {
+      const sheets = [[.24, -.12, 'gold'], [.12, -.06, 'navy'], [0, 0, 'white']].map(([x, z, material]) => add(group, roundedBox(2.5, 3.1, .08, .1), paint[material], x - .6, -x - .2, z * 2));
+      [[1.6, .2, .95], [1.8, .1, .5], [1.8, .1, .25], [1.2, .1, 0]].forEach(([width, height, y], i) => add(group, roundedBox(width, height, .06, .04), i ? paint.navy : paint.deep, -.6 - (1.8 - width) / 2, y - .2, .08));
+      const bars = [.35, .6, .85].map((height, i) => {
+        const geometry = roundedBox(.34, 1, .1, .04);
+        geometry.translate(0, .5, 0);
+        const bar = add(group, geometry, [paint.navy, paint.gold, paint.red][i], -1.2 + i * .52, -1.5, .1);
+        bar.userData.height = height;
+        return bar;
+      });
+      const bulb = new THREE.Group();
+      add(bulb, new THREE.SphereGeometry(.62, 32, 24), paint.glow);
+      add(bulb, new THREE.CylinderGeometry(.34, .27, .42, 24), paint.gold, 0, -.72);
+      add(bulb, new THREE.CylinderGeometry(.2, .14, .16, 24), paint.deep, 0, -1);
+      group.add(bulb);
+      return time => {
+        bars.forEach((bar, i) => { bar.scale.y = bar.userData.height * (.8 + .2 * Math.sin(time * 1.4 + i)); });
+        bulb.position.set(1.35, .75 + Math.sin(time * 1.5) * .12, .45);
+        sheets[0].rotation.z = -.04;
+      };
+    },
+    // a demo class in the calendar, ready to play
+    demo(group) {
+      add(group, roundedBox(3, 3, .5, .3), paint.white, 0, -.1);
+      add(group, roundedBox(3, .85, .56, .3), paint.gold, 0, 1.05);
+      for (const x of [-.8, .8]) add(group, new THREE.TorusGeometry(.26, .08, 14, 32), paint.white, x, 1.55).rotation.y = Math.PI / 2;
+      const button = new THREE.Group(), shape = new THREE.Shape();
+      add(button, new THREE.CylinderGeometry(.82, .82, .22, 48), paint.deep).rotation.x = Math.PI / 2;
+      shape.moveTo(-.26, -.42);
+      shape.lineTo(.46, 0);
+      shape.lineTo(-.26, .42);
+      add(button, new THREE.ExtrudeGeometry(shape, {depth: .12, bevelThickness: .05, bevelSize: .05, bevelSegments: 3}), paint.white, 0, 0, .1);
+      button.position.set(0, -.45, .36);
+      group.add(button);
+      const halo = add(group, new THREE.TorusGeometry(1, .035, 10, 60), paint.glow, 0, -.45, .34);
+      return time => {
+        button.scale.setScalar(1 + Math.sin(time * 2.4) * .05);
+        halo.scale.setScalar(.88 + (time * .35 % 1) * .3);
+      };
+    },
+    // an intern's badge on its strap
+    intern(group) {
+      const badge = new THREE.Group();
+      for (const side of [-1, 1]) {
+        const strap = add(badge, roundedBox(.2, 1.5, .06, .04), paint.navy, side * .36, 1.95, -.04);
+        strap.rotation.z = side * -.48;
+      }
+      add(badge, roundedBox(.62, .3, .16, .08), paint.gold, 0, 1.28, .02);
+      add(badge, roundedBox(2.3, 2.9, .2, .22), paint.white, 0, -.3);
+      add(badge, roundedBox(2.3, .55, .24, .2), paint.gold, 0, .87);
+      const face = person(paint.deep, paint.gold, .52);
+      face.position.set(0, -.2, .2);
+      badge.add(face);
+      add(badge, roundedBox(1.5, .17, .08, .05), paint.deep, 0, -1, .12);
+      add(badge, roundedBox(1, .12, .08, .05), paint.navy, 0, -1.34, .12);
+      badge.position.y = -.25;
+      group.add(badge);
+      return time => { badge.rotation.z = Math.sin(time * 1.3) * .09; };
+    },
+    // an interview: a question being typed, and a good answer
+    interview(group) {
+      const bubble = (width, height, material, x, y, z, side) => {
+        const one = new THREE.Group();
+        add(one, roundedBox(width, height, .36, .34), material);
+        const tail = add(one, new THREE.ConeGeometry(.3, .7, 4), material, side * (width / 2 - .6), -height / 2 - .15);
+        tail.rotation.set(0, 0, Math.PI + side * .45);
+        one.position.set(x, y, z);
+        group.add(one);
+        return one;
+      };
+      const question = bubble(3, 1.6, paint.deep, -.5, .85, 0, -1), answer = bubble(2.5, 1.35, paint.gold, .75, -.95, .5, 1);
+      const dots = [-.7, 0, .7].map(x => add(question, new THREE.SphereGeometry(.19, 20, 14), paint.white, x, 0, .24));
+      const tick = new THREE.Group();
+      add(tick, roundedBox(.24, .6, .14, .06), paint.white, -.27, -.08).rotation.z = .8;
+      add(tick, roundedBox(.24, 1.05, .14, .06), paint.white, .2, .08).rotation.z = -.62;
+      tick.position.z = .24;
+      answer.add(tick);
+      return time => {
+        dots.forEach((dot, i) => { dot.position.y = Math.max(0, Math.sin(time * 3.4 - i * .8)) * .24; });
+        tick.scale.setScalar(.9 + .14 * Math.max(0, Math.sin(time * 1.7)));
       };
     },
     // Placewise: a graduation cap inside a readiness score that fills up
@@ -344,7 +521,7 @@ window.NTSObjects = (function () {
         view.speed += ((view.near ? 2.6 : .35) - view.speed) * .08;
         view.turn += view.speed * delta;
         // the wide, flat shapes swing instead of turning edge-on
-        const flat = /data|testing|devops|software|custom|placewise/.test(card.dataset.object);
+        const flat = /data|testing|devops|software|custom|placewise|online|classroom|project|certificate|report|interview|demo|intern/.test(card.dataset.object);
         group.rotation.y = flat ? Math.sin(view.turn * 1.4) * .6 : view.turn;
         group.position.y = Math.sin(time * 1.1 + views.indexOf(view)) * .07;
         if (animate) animate(time);
