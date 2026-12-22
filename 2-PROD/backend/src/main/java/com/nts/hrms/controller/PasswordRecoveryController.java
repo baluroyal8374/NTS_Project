@@ -21,6 +21,14 @@ public class PasswordRecoveryController {
     @PostMapping("/api/auth/reset-password")
     Mono<Map<String, String>> finish(@RequestBody PasswordRecoveryService.Finish input) { return recovery.finish(input); }
 
+    @GetMapping("/api/me/recovery-email")
+    Mono<PasswordRecoveryService.Address> readOwn(Principal p) { return recovery.address(p.getName(), p.getName()); }
+
+    @PutMapping("/api/me/recovery-email")
+    Mono<PasswordRecoveryService.Address> setOwn(Principal p, @RequestBody PasswordRecoveryService.OwnAddress input) {
+        return recovery.setOwnAddress(p.getName(), input);
+    }
+
     @GetMapping("/api/admin/recovery-email/{userCode}")
     Mono<PasswordRecoveryService.Address> readAddress(Principal p, @PathVariable String userCode) {
         return recovery.address(p.getName(), userCode);

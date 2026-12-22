@@ -43,7 +43,9 @@ public class SecurityConfig {
                         .pathMatchers("/api/admin/**").hasRole("ADMIN")
                         .pathMatchers("/api/leave/**").hasAnyRole("EMPLOYEE", "INTERN")
                         .pathMatchers("/api/certificates/**").hasAnyRole("STUDENT", "INTERN")
-                        .pathMatchers("/api/**").authenticated()
+                        .pathMatchers("/api/me", "/api/me/password", "/api/me/recovery-email").authenticated()
+                        // A role is only granted once the person has chosen their own password.
+                        .pathMatchers("/api/**").hasAnyRole("ADMIN", "EMPLOYEE", "INTERN", "STUDENT")
                         .anyExchange().permitAll())              // static frontend
                 .addFilterAt(jwtFilter, SecurityWebFiltersOrder.AUTHENTICATION)
                 .build();

@@ -11,6 +11,13 @@
   only for a local test database. Accounts that already exist are not touched, so change or remove any demo
   logins left in production from **People**.
 
+## New password at first sign-in
+
+Anyone who signs in with the starting password `welcome123` must choose their own before the portal opens, and can
+enter a recovery email. This needs no SQL and no new settings, only the rebuilt backend: run `mvn clean package` in
+`2-PROD/backend` with Java 21, then restart the backend service. Until then the new `login.html` works as before.
+An account that HR creates with a different typed password is not asked. Sessions open during the restart stay valid.
+
 ## HR workflows on the GCP VM
 
 1. From the extracted project root on the VM, apply
