@@ -34,7 +34,7 @@
         stage, canvas: document.getElementById('scene'), calm, onStop: showStop,
         onReady: () => root.classList.add('ready3d')
       });
-      NTSObjects.start({cards: [...document.querySelectorAll('.course')], map: document.querySelector('.map'), calm});
+      NTSObjects.start({cards: [...document.querySelectorAll('[data-object]')], map: document.querySelector('.map'), calm});
     } catch (error) {
       console.warn('3D is unavailable', error);
       root.classList.remove('has3d', 'ready3d');

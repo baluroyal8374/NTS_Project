@@ -1,4 +1,4 @@
-/* The smaller 3D pieces of the home page: one object per course, and the branch map.
+/* The smaller 3D pieces of the home page: one object per service, product and course, and the branch map.
    One hidden renderer draws them all, and each picture is copied to its own canvas in the page,
    so they scroll exactly with the text. Needs three.js r134 and home-scene.js. */
 window.NTSObjects = (function () {
@@ -11,7 +11,7 @@ window.NTSObjects = (function () {
     const {metal, flat} = NTSScene;
     return {
       gold: metal(0xf5a425, .8, .25), red: metal(0xb93236, .3, .32), white: metal(0xf4f6ff, .25, .28),
-      navy: metal(0x4a78e0, .4, .3), glow: flat(0xffd58a)
+      page: metal(0xe9e4f2, 0, .7), deep: metal(0x23469c, .35, .32), navy: metal(0x4a78e0, .4, .3), glow: flat(0xffd58a)
     };
   }
   function add(group, geometry, material, x = 0, y = 0, z = 0) {
@@ -39,7 +39,123 @@ window.NTSObjects = (function () {
   }
 
   /* Each builder fills a group about 4 units tall and may return a function that animates it. */
-  const COURSES = {
+  const OBJECTS = {
+    // a browser window that keeps writing its own code
+    software(group) {
+      group.scale.setScalar(1.16);
+      add(group, roundedBox(3.7, 2.7, .26, .2), paint.deep);
+      add(group, roundedBox(3.7, .5, .3, .2), paint.gold, 0, 1.12, .02);
+      [paint.red, paint.white, paint.deep].forEach((material, i) => add(group, new THREE.SphereGeometry(.09, 16, 12), material, -1.55 + i * .28, 1.12, .2));
+      const rows = [[0, 1.5], [.35, 2.1], [.35, 1.3], [.7, 1.7], [0, .9]].map(([indent, length], i) => {
+        const geometry = roundedBox(1, .17, .12, .06);
+        geometry.translate(.5, 0, 0);
+        const row = add(group, geometry, [paint.gold, paint.white, paint.red, paint.white, paint.gold][i], -1.5 + indent, .56 - i * .38, .2);
+        row.userData.length = length;
+        return row;
+      });
+      return time => rows.forEach((row, i) => {
+        const written = Math.min(1, Math.max(.04, (time * .9) % 8 - i * .7));
+        row.scale.x = row.userData.length * written;
+      });
+    },
+    // three gears, cut to fit each other
+    custom(group) {
+      group.scale.setScalar(.8);
+      const gear = (teeth, material, x, y) => {
+        const outer = teeth * .115 + .1, inner = outer - .24, shape = new THREE.Shape(), step = Math.PI * 2 / teeth;
+        for (let i = 0; i < teeth; i++) for (const [part, radius] of [[-.32, inner], [-.18, outer], [.18, outer], [.32, inner]]) {
+          const a = (i + part) * step;
+          shape[i || part > -.3 ? 'lineTo' : 'moveTo'](Math.cos(a) * radius, Math.sin(a) * radius);
+        }
+        shape.holes.push(new THREE.Path().absarc(0, 0, inner * .42, 0, Math.PI * 2, true));
+        const geometry = new THREE.ExtrudeGeometry(shape, {depth: .42, bevelThickness: .05, bevelSize: .04, bevelSegments: 2, curveSegments: 20});
+        geometry.translate(0, 0, -.21);
+        return add(group, geometry, material, x, y);
+      };
+      // centre distance = both pitch radii, so the teeth mesh
+      const big = gear(14, paint.deep, -.62, -.75), pitch = teeth => teeth * .115 - .02;
+      const place = (teeth, material, angle) => {
+        const distance = pitch(14) + pitch(teeth), wheel = gear(teeth, material, -.62 + Math.cos(angle) * distance, -.75 + Math.sin(angle) * distance);
+        // turn a gap towards the big gear's tooth
+        wheel.userData = {teeth, start: angle + Math.PI + Math.PI / teeth + angle * 14 / teeth};
+        return wheel;
+      };
+      const small = [place(9, paint.gold, .62), place(7, paint.red, 1.95)];
+      return time => {
+        big.rotation.z = time * .4;
+        for (const wheel of small) wheel.rotation.z = wheel.userData.start - time * .4 * 14 / wheel.userData.teeth;
+      };
+    },
+    // parts that come together into one finished product
+    product(group) {
+      group.scale.setScalar(1.12);
+      const parts = [];
+      for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) {
+        const part = add(group, roundedBox(1.06, 1.06, 1.06, .12), x * y * z > 0 ? paint.deep : y > 0 ? paint.red : paint.gold);
+        part.userData.way = new THREE.Vector3(x, y, z);
+        parts.push(part);
+      }
+      add(group, new THREE.SphereGeometry(.62, 32, 24), paint.glow);
+      return time => {
+        const apart = .56 + .42 * Math.pow(.5 + .5 * Math.sin(time * .9), 2);
+        for (const part of parts) part.position.copy(part.userData.way).multiplyScalar(apart);
+      };
+    },
+    // course books, the top one opening and closing
+    training(group) {
+      const book = (material, width, turn) => {
+        const one = new THREE.Group();
+        for (const y of [-.24, .24]) add(one, roundedBox(width, 1.9, .09, .06), material, 0, y).rotation.x = Math.PI / 2;
+        add(one, new THREE.BoxGeometry(width - .2, .4, 1.72), paint.page, .04);
+        add(one, new THREE.BoxGeometry(.1, .54, 1.88), material, -width / 2 + .05);
+        one.rotation.y = turn;
+        group.add(one);
+        return one;
+      };
+      const books = [book(paint.deep, 3, .12), book(paint.gold, 2.8, -.16), book(paint.red, 2.6, .1)];
+      const cover = books[2].children[1], hinge = new THREE.Group();
+      hinge.position.set(-1.3, .24, 0);
+      cover.position.set(1.3, 0, 0);
+      hinge.add(cover);
+      books[2].add(hinge);
+      const spark = add(group, new THREE.OctahedronGeometry(.3, 0), paint.glow);
+      return time => {
+        const open = .5 - .5 * Math.cos(time * .9);
+        books.forEach((one, i) => { one.position.y = -1.15 + i * (.6 + open * .05); });
+        hinge.rotation.z = open * .75;
+        spark.position.set(.25, .75 + open * .75, 0);
+        spark.scale.setScalar(.2 + open * .9);
+        spark.rotation.y = time * 1.5;
+      };
+    },
+    // Placewise: a graduation cap inside a readiness score that fills up
+    placewise(group) {
+      const track = add(group, new THREE.TorusGeometry(1.95, .1, 14, 120), paint.navy);
+      const fill = new THREE.TorusGeometry(1.95, .2, 18, 160), segment = 6;
+      // the ring's faces, reordered to run round the circle so the score can be drawn step by step
+      const index = [], old = fill.index.array;
+      for (let i = 0; i < 160; i++) for (let j = 0; j < 18; j++) for (let k = 0; k < segment; k++) index.push(old[(j * 160 + i) * segment + k]);
+      fill.setIndex(index);
+      const score = add(group, fill, paint.gold), tip = add(group, new THREE.SphereGeometry(.27, 24, 18), paint.glow);
+      score.rotation.set(Math.PI, 0, -Math.PI / 2);  // from the top, clockwise
+      track.position.z = -.05;
+      const cap = new THREE.Group();
+      add(cap, new THREE.CylinderGeometry(.66, .74, .62, 40), paint.red, 0, -.32);
+      const board = add(cap, roundedBox(1.9, 1.9, .14, .06), paint.red, 0, .06);
+      board.rotation.set(-Math.PI / 2, 0, Math.PI / 4);
+      add(cap, new THREE.SphereGeometry(.1, 16, 12), paint.gold, 0, .18);
+      add(cap, tube(t => [t * 1.12, .17 - Math.max(0, t - .86) * 5.4, t * .3], .035, 50), paint.gold);
+      add(cap, new THREE.ConeGeometry(.13, .4, 16), paint.gold, 1.12, -.72, .3);
+      cap.rotation.x = .3;
+      group.add(cap);
+      return time => {
+        const part = .12 + .76 * (.5 - .5 * Math.cos(Math.min(1, (time % 7) / 3.4) * Math.PI)), angle = Math.PI / 2 - part * Math.PI * 2;
+        fill.setDrawRange(0, Math.floor(part * 160) * 18 * segment);
+        tip.position.set(Math.cos(angle) * 1.95, Math.sin(angle) * 1.95, 0);
+        cap.position.y = .12 + Math.sin(time * 1.3) * .1;
+        cap.rotation.y = Math.sin(time * .7) * .5;
+      };
+    },
     // a hot cup of coffee
     java(group) {
       const profile = [[0, -1.3], [.82, -1.3], [1.0, -1.12], [1.32, .72], [1.4, .8], [1.3, .84], [1.18, .7], [.9, -.98], [0, -1.02]];
@@ -221,14 +337,14 @@ window.NTSObjects = (function () {
       const {scene, group} = newScene(), camera = new THREE.PerspectiveCamera(30, 1, .1, 50);
       camera.position.set(0, 1.5, 10.2);
       camera.lookAt(0, .05, 0);
-      const animate = COURSES[card.dataset.object](group), view = {scene, camera, turn: 0, speed: .35, near: false};
+      const animate = OBJECTS[card.dataset.object](group), view = {scene, camera, turn: 0, speed: .35, near: false};
       card.addEventListener('pointerenter', () => { view.near = true; });
       card.addEventListener('pointerleave', () => { view.near = false; });
       view.update = (time, delta) => {
         view.speed += ((view.near ? 2.6 : .35) - view.speed) * .08;
         view.turn += view.speed * delta;
         // the wide, flat shapes swing instead of turning edge-on
-        const flat = /data|testing|devops/.test(card.dataset.object);
+        const flat = /data|testing|devops|software|custom|placewise/.test(card.dataset.object);
         group.rotation.y = flat ? Math.sin(view.turn * 1.4) * .6 : view.turn;
         group.position.y = Math.sin(time * 1.1 + views.indexOf(view)) * .07;
         if (animate) animate(time);
