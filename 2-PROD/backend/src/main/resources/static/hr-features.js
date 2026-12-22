@@ -9,7 +9,8 @@
   const displayTime = new Intl.DateTimeFormat('en-IN', {
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata'
   });
-  const safeDate = value => esc(value || '–');
+  const safeDate = value => esc(value ? dfmt(value) : '–');
+  const statusTag = {PENDING: 'L', APPROVED: 'P', REJECTED: 'A'};
   const isStaff = role => role === 'EMPLOYEE' || role === 'INTERN';
   const hasCertificates = role => role === 'STUDENT' || role === 'INTERN';
 
@@ -96,7 +97,7 @@
       return `<tr>${principal}<td>${safeDate(request.startDate)} to ${safeDate(request.endDate)}</td>
         <td>${esc(leaveLabel[request.leaveType] || request.leaveType)}</td><td>${esc(request.workDays)}</td>
         <td><span class="hr-wrap">${esc(request.reason || '–')}</span></td>
-        <td>${esc(statusLabel[request.status] || request.status)}</td><td>${review}</td></tr>`;
+        <td><span class="tag ${statusTag[request.status] || ''}">${esc(statusLabel[request.status] || request.status)}</span></td><td>${review}</td></tr>`;
     }).join('');
     return `<div class="tw"><table><thead><tr>${admin ? '<th>Person</th>' : ''}<th>Dates</th><th>Type</th>
       <th>Working days</th><th>Reason</th><th>Status</th><th>HR review</th></tr></thead>

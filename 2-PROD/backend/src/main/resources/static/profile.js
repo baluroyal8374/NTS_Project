@@ -14,11 +14,11 @@
   const css = document.createElement('style');
   css.textContent =
     '.pfn{display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:10px;cursor:pointer}.pfn input{width:auto}' +
-    '.pfb{display:flex;gap:6px;flex-wrap:wrap}.pfb .g{padding:4px 10px;font-size:12.5px}.pfr{margin-top:14px}' +
+    '.pfb{display:flex;gap:6px;flex-wrap:wrap}.pfb .g{padding:4px 10px;font-size:12.5px}.pfr{margin-top:22px}' +
     '.pf-log-status summary{cursor:pointer}.pf-log-status .pfb{margin-top:6px}' +
-    '.pf-wl table{table-layout:fixed;min-width:820px}.pf-wl.pf-wla table{min-width:1100px}.pf-wl th,.pf-wl td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}' +
-    '.pf-wl .c-d{width:100px}.pf-wl .c-i{width:72px}.pf-wl .c-n{width:120px}.pf-wl .c-h{width:56px}.pf-wl .c-s{width:96px}.pf-wl .c-t{width:100px}.pf-wl .c-a{width:104px}' +
-    '.pfd{border:1px dashed var(--bd);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--soft)}' +
+    '.pf-wl table{table-layout:fixed;min-width:820px}.pf-wl.pf-wla table{min-width:1000px}.pf-wl th,.pf-wl td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}' +
+    '.pf-wl .c-d{width:112px}.pf-wl .c-i{width:84px}.pf-wl .c-n{width:112px}.pf-wl .c-h{width:68px}.pf-wl .c-s{width:122px}.pf-wl .tag{margin:0}.pf-wl td .hint{margin:0}.pf-wl .c-t{width:110px}.pf-wl .c-a{width:118px}' +
+    '.pfd{border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--soft)}' +
     '.pfdh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.pfdh .g{padding:3px 10px;font-size:12.5px}' +
     '#pf-edu-new{counter-reset:pfe}#pf-exp-new{counter-reset:pfx}' +
     '.pf-edu .pfdh b::before{counter-increment:pfe;content:"New qualification " counter(pfe)}' +
@@ -26,12 +26,11 @@
     '.pfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}' +
     '.pfg label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);gap:3px;font-weight:600}.pfg input,.pfg select{width:100%}' +
     '.pfw{grid-column:span 2}.pfsave{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--bd)}' +
-    '.pft{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#0b2a5e;color:#fff;border-bottom:3px solid var(--gold);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:20}' +
+    '.pft{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#0b2a5e;color:#fff;padding:11px 18px;border-radius:8px;box-shadow:0 8px 28px rgba(3,10,30,.3);opacity:0;pointer-events:none;transition:.25s;z-index:20}' +
     '.pft.show{opacity:1;transform:translate(-50%,0)}@media(max-width:560px){.pfw{grid-column:auto}}';
   css.textContent += `
     .pf-docs { padding: clamp(16px, 3vw, 26px); }
-    .pf-docs h3 { font-size: 18px; margin-bottom: 18px; gap: 0; }
-    .pf-docs h3::before { flex: none; margin-right: 9px; }
+    .pf-docs h3 { font-size: 17px; margin-bottom: 18px; }
     .pf-doc-section + .pf-doc-section {
       border-top: 1px solid var(--bd);
       margin-top: 24px;
@@ -40,6 +39,7 @@
     .pf-doc-section h4 { margin: 0 0 12px; font-size: 15px; }
     .pf-docs .pf-doc-add { margin-top: 10px; font-size: 13px; }
     .pf-docs .pfd { margin: 12px 0 0; }
+    .pfg label { font-size: 13px; font-weight: 500; gap: 5px; }
     .pf-docs .pfg > label { min-width: 0; }
     .pf-docs .pfg .pfn { flex-direction: row; align-items: center; }
     .pf-docs .pfg .pfn input { width: auto; }
@@ -62,7 +62,6 @@
     .pf-doc-filters select { font-size: 13px; width: 100%; max-width: 240px; }
     .pf-doc-table { border: 1px solid var(--bd); border-radius: 10px; }
     .pf-doc-table th, .pf-doc-table td { white-space: normal; overflow-wrap: anywhere; }
-    .pf-doc-table th { letter-spacing: .55px; }
     .pf-doc-table tbody tr:last-child td { border-bottom: 0; }
     .pf-doc-table .pfb { align-items: center; gap: 0; margin: -3px; }
     .pf-doc-table .pfb > * { margin: 3px; }
@@ -94,7 +93,7 @@
       background: var(--soft);
     }
     .pf-fresher-list strong { display: block; font-size: 14px; overflow-wrap: anywhere; }
-    .pf-fresher-list .tag { color: var(--ok); margin: 0; }
+    .pf-fresher-list .tag { color: var(--ok); background: var(--okb); margin: 0; }
     .pf-docs .pf-fresher-empty { margin: 0; }
     @media (max-width: 700px) {
       .pf-doc-header { display: block; }
@@ -271,6 +270,8 @@
     <label class="pfw">Experience letter (PDF, JPG, PNG · max ${MAXMB} MB)<input data-f="file" type="file" accept=".pdf,.jpg,.jpeg,.png"></label></div></div>`;
 
   /* ---------------- work log + sheet ---------------- */
+  const WT = { DONE: 'P', BLOCKED: 'A' };
+  const logTag = s => `<span class="tag ${WT[s] || ''}">${WL[s] || esc(s)}</span>`;
   const logTimes = x => `<td>${logTime(x.inProgressAt)}</td><td>${logTime(x.completedAt)}</td>`;
   const logTime = value => value ? esc(value.replace('T', ' ').slice(0, 19)) : '—';
   const logStatusEditor = x => x.status === 'DONE' ? '' : `<details class="pf-log-status">
@@ -280,7 +281,7 @@
         `<option value="${value}" ${x.status === value ? 'selected' : ''}>${label}</option>`).join('')}</select>
       <button class="g" type="submit">Save status</button>
     </form></details>`;
-  const logRow = (x, min) => `<tr><td>${x.logDate}</td><td style="white-space:normal">${esc(x.task)}</td><td>${x.hours}</td><td>${WL[x.status] || esc(x.status)}</td>
+  const logRow = (x, min) => `<tr><td>${dfmt(x.logDate)}</td><td style="white-space:normal">${esc(x.task)}</td><td>${x.hours}</td><td>${logTag(x.status)}</td>
     ${logTimes(x)}<td><div class="pfb">${logStatusEditor(x)}
     ${x.logDate >= min ? `<button class="g" onclick="pfDel('work-logs',${x.id})">Delete</button>` : ''}</div></td></tr>`;
   const logCard = l => {
@@ -394,7 +395,7 @@
     ${!pf.wlUser && l.length ? `<div class="tw pfr"><table><tr><th>ID</th><th>Name</th><th>Entries</th><th>Hours</th></tr>
       ${Object.keys(by).sort().map(k => `<tr><td>${k}</td><td>${esc(nm[k] || '')}</td><td>${by[k].n}</td><td>${by[k].h}</td></tr>`).join('')}</table></div>` : ''}
     <div class="tw pfr pf-wl pf-wla"><table><tr><th class="c-d">Date</th><th class="c-i">ID</th><th class="c-n">Name</th><th>Task</th><th class="c-h">Hours</th><th class="c-s">Status</th><th class="c-t">In progress since (IST)</th><th class="c-t">Completed at (IST)</th><th class="c-a">Actions</th></tr>
-    ${l.map(x => `<tr><td>${x.logDate}</td><td>${x.userCode}</td><td>${esc(nm[x.userCode] || '')}</td><td style="white-space:normal">${esc(x.task)}</td><td>${x.hours}</td><td>${WL[x.status] || esc(x.status)}</td>
+    ${l.map(x => `<tr><td>${dfmt(x.logDate)}</td><td>${x.userCode}</td><td>${esc(nm[x.userCode] || '')}</td><td style="white-space:normal">${esc(x.task)}</td><td>${x.hours}</td><td>${logTag(x.status)}</td>
       ${logTimes(x)}<td><button class="g" onclick="pfAdminDelLog(${x.id})">Delete</button></td></tr>`).join('') || '<tr><td colspan=9>No entries for this selection.</td></tr>'}
     </table></div></div>
     <div class="card"><h3>Add an entry for someone</h3>
