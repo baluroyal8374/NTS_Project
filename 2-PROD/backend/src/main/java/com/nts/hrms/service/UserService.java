@@ -34,6 +34,8 @@ public class UserService {
         String role = n.role() == null ? "" : n.role().toUpperCase();
         if (!role.equals("STUDENT") && !role.equals("EMPLOYEE") && !role.equals("INTERN"))
             return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Role must be STUDENT, INTERN or EMPLOYEE"));
+        if (n.name() == null || n.name().isBlank())
+            return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name is required"));
         if (role.equals("EMPLOYEE")) {
             if (n.annualCtc() == null) return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Annual CTC is required for employees"));
             try { calc.compute(n.annualCtc().doubleValue(), n.branch(), 1); }
@@ -45,7 +47,7 @@ public class UserService {
         String prefix = role.equals("STUDENT") ? "STU" : role.equals("INTERN") ? "INT" : "NTS";
         return users.findByRole(role).count().flatMap(c -> {
             String pw = n.password() == null || n.password().isBlank() ? "welcome123" : n.password();
-            AppUser u = new AppUser(null, prefix + String.format("%03d", c + 1), n.name(), role, enc.encode(pw),
+            AppUser u = new AppUser(null, prefix + String.format("%03d", c + 1), n.name().trim(), role, enc.encode(pw),
                     n.branch(), n.course(), n.designation(), role.equals("EMPLOYEE") ? n.annualCtc() : null,
                     role.equals("EMPLOYEE") && !uan.isEmpty() ? uan : null);
             return users.save(u).flatMap(saved -> audit.record(actor, "ACCOUNT_CREATED", saved.userCode(),
