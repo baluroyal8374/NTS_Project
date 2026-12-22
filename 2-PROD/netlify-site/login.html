@@ -171,7 +171,7 @@ async function draw(){
  if(generation!==drawGeneration)return;
  const h=new Date().getHours(),hi=h<12?'Good morning':h<17?'Good afternoon':'Good evening',
   RL=RN[me.role]||me.role,
-  sub=[RL,me.branch?me.branch+' branch':'',me.course||me.designation||''].filter(Boolean).map(esc).join(' · '),
+  sub=esc(me.designation||me.course||RL),
   today=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),
   first=esc(me.name||'');
  $('app').innerHTML=`<header class="top"><div class="brand"><span class="lg"><img src="${LOGO}" alt="NTS logo"></span><div class="bn"><b>Narayanadri Technology Solutions</b><small>NTS Portal</small></div></div><div class="sp"></div><div class="usr"><span class="av">${esc((me.name||'?').trim().charAt(0).toUpperCase())}</span><div><b>${esc(me.name)}</b><small>${esc(RL)} · ${esc(me.userId)}</small></div></div><button class="hg" title="Change password" onclick="chpw()">${icon('key')}<span>Change password</span></button><button class="hg" title="Sign out" onclick="logout()">${icon('out')}<span>Sign out</span></button></header>
