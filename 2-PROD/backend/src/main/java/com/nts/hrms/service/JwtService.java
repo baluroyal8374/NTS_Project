@@ -40,8 +40,9 @@ public class JwtService {
         this.users = users;
     }
 
-    public String create(AppUser u) {
-        return Jwts.builder().subject(u.userCode()).claim("role", u.role()).claim("authv", stamp(u))
+    /** mustChangePassword marks a session that may only choose a new password; changing it ends the session. */
+    public String create(AppUser u, boolean mustChangePassword) {
+        return Jwts.builder().subject(u.userCode()).claim("role", u.role()).claim("authv", stamp(u)).claim("mustChangePassword", mustChangePassword)
                 .issuedAt(new Date()).expiration(new Date(System.currentTimeMillis() + 8 * 3_600_000L))
                 .signWith(key).compact();
     }
@@ -52,11 +53,13 @@ public class JwtService {
             String user = claims.getSubject();
             String stamp = claims.get("authv", String.class);
             if (user == null || stamp == null) return Mono.empty();
+            boolean mustChange = Boolean.TRUE.equals(claims.get("mustChangePassword", Boolean.class));
             byte[] expected = stamp.getBytes(StandardCharsets.US_ASCII);
             return users.findByUserCode(user)
                     .filter(u -> MessageDigest.isEqual(expected, stamp(u).getBytes(StandardCharsets.US_ASCII)))
-                    .map(u -> new UsernamePasswordAuthenticationToken(u.userCode(), null,
-                            List.of(new SimpleGrantedAuthority("ROLE_" + u.role()))));
+                    // Without a role the session can only reach the /api/me paths listed in SecurityConfig.
+                    .map(u -> new UsernamePasswordAuthenticationToken(u.userCode(), null, mustChange ? List.of()
+                            : List.of(new SimpleGrantedAuthority("ROLE_" + u.role()))));
         } catch (JwtException | IllegalArgumentException e) {
             return Mono.empty();
         }

@@ -46,12 +46,12 @@ public class UserService {
             return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "UAN must be 12 digits"));
         String prefix = role.equals("STUDENT") ? "STU" : role.equals("INTERN") ? "INT" : "NTS";
         return users.findByRole(role).count().flatMap(c -> {
-            String pw = n.password() == null || n.password().isBlank() ? "welcome123" : n.password();
+            String pw = n.password() == null || n.password().isBlank() ? AuthService.STARTING_PASSWORD : n.password();
             AppUser u = new AppUser(null, prefix + String.format("%03d", c + 1), n.name().trim(), role, enc.encode(pw),
                     n.branch(), n.course(), n.designation(), role.equals("EMPLOYEE") ? n.annualCtc() : null,
                     role.equals("EMPLOYEE") && !uan.isEmpty() ? uan : null);
             return users.save(u).flatMap(saved -> audit.record(actor, "ACCOUNT_CREATED", saved.userCode(),
-                    "Created " + saved.role() + " account").thenReturn(UserView.of(saved)));
+                    "Created " + saved.role() + " account").thenReturn(UserView.of(saved, AuthService.STARTING_PASSWORD.equals(pw))));
         });
     }
 }

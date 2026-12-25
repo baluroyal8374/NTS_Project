@@ -98,6 +98,15 @@ public class PasswordRecoveryService {
                 }));
     }
 
+    /** People set their own address. The password is asked for because this address can reset it. */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Mono<Address> setOwnAddress(String user, OwnAddress input) {
+        return users.findByUserCode(user)
+                .filter(u -> input.password() != null && encoder.matches(input.password(), u.passwordHash()))
+                .switchIfEmpty(Mono.error(bad("Current password is incorrect")))
+                .flatMap(u -> setAddress(user, user, new Address(input.email())));
+    }
+
     /** Accepts jobs before any account lookup so the HTTP response does not reveal registration or delivery. */
     public Mono<Map<String, String>> request(Start input) {
         if (smtpHost.isBlank() || from.isBlank() || mail.getIfAvailable() == null)
@@ -160,6 +169,8 @@ public class PasswordRecoveryService {
         if (password == null || password.isBlank() || password.length() < 8
                 || password.length() > 72 || password.getBytes(StandardCharsets.UTF_8).length > 72)
             return Mono.error(bad("Use at least 8 characters and at most 72 UTF-8 bytes"));
+        if (password.equals(AuthService.STARTING_PASSWORD))
+            return Mono.error(bad("Choose a password different from the one new accounts start with"));
         String hash = SecureCodes.hash(input.token());
         return db.sql("""
                 SELECT user_code FROM password_resets
@@ -212,6 +223,7 @@ public class PasswordRecoveryService {
 
     private record Delivery(String email, String token) {}
     public record Address(String email) {}
+    public record OwnAddress(String email, String password) {}
     public record Start(String userId, String email) {}
     public record Finish(String token, String newPassword) {}
 }
