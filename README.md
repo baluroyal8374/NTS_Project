@@ -51,7 +51,7 @@ HR creates the accounts under **People**.
 
 | Part | Built with |
 |---|---|
-| Front end | HTML, CSS and plain JavaScript with no build step; three.js, GSAP and Lenis are included in `netlify-site/assets/vendor/` |
+| Front end | HTML, CSS and plain JavaScript with no build step; three.js, GSAP and Lenis are included in `2-PROD/netlify-site/assets/vendor/` |
 | Back end | Java 21, Spring Boot 3.3 (WebFlux, Security, R2DBC, Mail), JWT sign-in |
 | Database | MySQL |
 | Hosting | Google Cloud VM: Nginx serves the site and forwards `/api/` to the back end |
@@ -81,7 +81,7 @@ HR creates the accounts under **People**.
 
 ## Run locally
 
-Run the commands from this `2-PROD` folder.
+Run the commands from the top folder of the repository.
 
 You need Java 21, Maven and MySQL.
 
@@ -94,7 +94,7 @@ You need Java 21, Maven and MySQL.
 2. Set the environment variables and start the back end (macOS, Linux or Git Bash):
 
    ```bash
-   cd backend
+   cd 2-PROD/backend
    export DB_USER=<your database user>
    export DB_PASS=<your database password>
    export JWT_SECRET="$(openssl rand -base64 48)"
@@ -109,7 +109,7 @@ You need Java 21, Maven and MySQL.
 To see the public website, serve its folder and open <http://localhost:5500>:
 
 ```bash
-python3 -m http.server 5500 --directory netlify-site
+python3 -m http.server 5500 --directory 2-PROD/netlify-site
 ```
 
 Served this way, the pages have no API behind them, so use port 9091 to test the portal.
@@ -135,7 +135,7 @@ Payroll rules are under `payroll:` in `application.yml`.
 ## Branches and changes
 
 - Work on a branch and open a pull request. Treat a merge to `main` as a change to the live site.
-- These files exist in both `netlify-site/` and `backend/src/main/resources/static/` and must stay identical:
+- These files exist in both `2-PROD/netlify-site/` and `2-PROD/backend/src/main/resources/static/` and must stay identical:
   `profile.js`, `hr-features.js`, `hr-public.js`, `hr-public.css`, `portal-3d.js`, `portal-3d.css`,
   `home-scene.js` and `verify-certificate.html`.
 - `login.html` (called `index.html` in `static/`) and `reset-password.html` differ only in a few links, images
@@ -144,5 +144,5 @@ Payroll rules are under `payroll:` in `application.yml`.
 
 ## Deploy (GCP VM, Nginx)
 
-Follow [DEPLOY-PROD.md](DEPLOY-PROD.md) for server settings, database upgrades, Nginx and the files to
+Follow [DEPLOY-PROD.md](2-PROD/DEPLOY-PROD.md) for server settings, database upgrades, Nginx and the files to
 copy. Back-end changes need a new jar and a restart of the back-end service.
