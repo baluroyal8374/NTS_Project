@@ -42,7 +42,7 @@
 
   /* Sign-in effects. login() calls these if they are here; signing in itself does not depend on them.
      start: water begins to flow into the Sign in button. done: it fills to the end, then the portal opens.
-     wrong: the water turns red and drains away, and the two fields are highlighted until something is typed. */
+     wrong: the water turns amber and drains away, and the two fields are highlighted until something is typed. */
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let tank = null;
   function fillButton(button) {
@@ -65,6 +65,15 @@
     };
     self.full = () => button.classList.add('full');
     self.say('Signing in…');
+    // the words are drawn here so that they stay readable on both sides of the water's edge
+    const style = getComputedStyle(button), font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const write = colour => {
+      pen.font = font;
+      pen.textAlign = 'center';
+      pen.textBaseline = 'middle';
+      pen.fillStyle = colour;
+      pen.fillText(button.firstChild.data, width / 2, height / 2 + 1);
+    };
     let before = performance.now();
     requestAnimationFrame(function flow(now) {
       if (self.stopped || !button.isConnected) return;
@@ -72,8 +81,9 @@
       before = now;
       self.level += Math.max(-step * self.pace, Math.min(step * self.pace, (self.goal - self.level) * step * 7));
       pen.clearRect(0, 0, width, height);
+      pen.save();
       // two layers with a rippling front edge, the paler one a little ahead
-      for (const [ahead, fill, speed] of [[7, self.red ? '#e9a9a4' : '#fbe3ad', 5], [0, self.red ? '#d98079' : '#f3bf4c', 7]]) {
+      for (const [ahead, fill, speed] of [[7, self.red ? '#ffd890' : '#e6ff8f', 5], [0, self.red ? '#ffb020' : '#c4f233', 7]]) {
         const edge = self.level * (width + 26) - 13 + ahead;
         pen.fillStyle = fill;
         pen.beginPath();
@@ -82,7 +92,11 @@
         pen.lineTo(0, height);
         pen.fill();
       }
-      pen.fillStyle = 'rgba(255,255,255,.55)';
+      write('#fff');
+      pen.clip();
+      pen.fillStyle = self.red ? '#ffb020' : '#c4f233';
+      pen.fillRect(0, 0, width, height);
+      pen.fillStyle = 'rgba(255,255,255,.65)';
       for (let i = 0; i < 14; i++) {
         const x = (i * 53 + time * 26) % width, y = height - (i * 17 + time * (14 + i % 5 * 5)) % height;
         if (x > self.level * width - 14) continue;
@@ -90,6 +104,8 @@
         pen.arc(x, y, 1.2 + i % 3, 0, 7);
         pen.fill();
       }
+      write('#0b0b0c');
+      pen.restore();
       requestAnimationFrame(flow);
     });
     return self;

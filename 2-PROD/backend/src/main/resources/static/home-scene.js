@@ -52,13 +52,13 @@ window.NTSScene = (function () {
     uniform float uDay; uniform vec3 uSun;
     vec3 sky(vec3 d){
       float y = max(d.y, 0.);
-      vec3 top = mix(vec3(.115,.100,.135), vec3(.420,.345,.486), uDay);
-      vec3 mid = mix(vec3(.350,.285,.410), vec3(.690,.610,.770), uDay);
-      vec3 low = mix(vec3(.850,.580,.370), vec3(1.,.900,.700), uDay);
+      vec3 top = mix(vec3(.022,.026,.036), vec3(.020,.110,.230), uDay);
+      vec3 mid = mix(vec3(.025,.150,.310), vec3(.050,.300,.560), uDay);
+      vec3 low = mix(vec3(.090,.390,.660), vec3(.420,.720,.920), uDay);
       vec3 c = mix(low, mid, smoothstep(0., .20, y));
       c = mix(c, top, smoothstep(.12, .62, y));
       float s = max(dot(d, uSun), 0.);
-      c += vec3(1.,.64,.32) * (pow(s, 10.) * .34 + pow(s, 90.) * .42) * mix(1., .55, uDay);
+      c += vec3(.36,.66,.52) * (pow(s, 10.) * .34 + pow(s, 90.) * .42) * mix(1., .55, uDay);
       return c;
     }`;
 
@@ -78,13 +78,13 @@ window.NTSScene = (function () {
           vec3 d = normalize(vDir);
           vec3 c = sky(d);
           float disc = smoothstep(.9966, .9972, dot(d, uSun));
-          c = mix(c, mix(vec3(1.,.80,.46), vec3(1.,.97,.88), uDay), disc);
+          c = mix(c, mix(vec3(.90,1.,.62), vec3(.95,1.,.80), uDay), disc);
           // long, low clouds, lit from below by the sun
           vec2 q = d.xz / (abs(d.y) + .14) * vec2(.9, 1.5) + vec2(uTime * .012, 0.);
           float cloud = soft(q) * .5 + soft(q * 2.3 + 4.) * .3 + soft(q * 5.1) * .2;
           cloud = smoothstep(.5, .82, cloud) * smoothstep(.02, .12, d.y) * smoothstep(.75, .25, d.y);
           float near = pow(max(dot(d, uSun), 0.), 5.);
-          vec3 lit = mix(mix(vec3(.46,.38,.53), vec3(1.,.80,.46), near), vec3(1.,.97,.93), uDay);
+          vec3 lit = mix(mix(vec3(.10,.27,.46), vec3(.62,.86,.52), near), vec3(.62,.82,.98), uDay);
           c = mix(c, lit, cloud * .62);
           vec3 cell = floor(d * 130.);
           float star = step(.9975, rnd(cell)) * smoothstep(.5, .1, length(fract(d * 130.) - .5));
@@ -113,17 +113,17 @@ window.NTSScene = (function () {
           float dist = length(toEye);
           float sun = max(dot(n, normalize(vec3(uSun.x, uSun.y + .25, uSun.z))), 0.);
           float front = max(dot(n, normalize(vec3(-.45,.5,.75))), 0.);
-          vec3 shade = mix(vec3(.090,.080,.105), vec3(.230,.190,.280), uDay);
-          vec3 lit = mix(vec3(.560,.420,.300), vec3(.950,.740,.380), uDay);
-          vec3 c = shade + lit * sun * .85 + mix(vec3(.190,.155,.225), vec3(.300,.250,.360), uDay) * front;
+          vec3 shade = mix(vec3(.018,.030,.055), vec3(.020,.110,.220), uDay);
+          vec3 lit = mix(vec3(.060,.300,.480), vec3(.160,.460,.700), uDay);
+          vec3 c = shade + lit * sun * .85 + mix(vec3(.025,.120,.240), vec3(.040,.210,.400), uDay) * front;
           // the traveller's light on the slope around it
           float lamp = length(vPos - uLamp);
-          c += vec3(1.,.70,.26) * (.55 / (1. + lamp * lamp * .035)) * mix(1., .35, uDay);
+          c += vec3(.62,.86,.16) * (.55 / (1. + lamp * lamp * .035)) * mix(1., .35, uDay);
           // contour lines, faded out where they would be thinner than a pixel
           float level = vPos.y * .62, w = fwidth(level);
           float line = 1. - smoothstep(0., 1.3, abs(fract(level - .5) - .5) / max(w, .0001));
           line *= 1. - smoothstep(.18, .55, w);
-          c = mix(c, mix(vec3(.953,.749,.298), vec3(1.,.900,.680), uDay), line * .5);
+          c = mix(c, mix(vec3(.240,.560,.860), vec3(.560,.800,.980), uDay), line * .5);
           vec3 away = normalize(vec3(-toEye.x, max(-toEye.y, 0.) + .02 * dist, -toEye.z));
           float haze = 1. - exp(-pow(dist / 185., 2.));
           haze = max(haze, smoothstep(7., -3., vPos.y) * .35 * smoothstep(25., 90., dist));
@@ -144,9 +144,9 @@ window.NTSScene = (function () {
       canvas.width = canvas.height = 64;
       const pen = canvas.getContext('2d'), light = pen.createRadialGradient(32, 32, 0, 32, 32, 32);
       light.addColorStop(0, '#fff');
-      light.addColorStop(.18, 'rgba(255,236,190,1)');
-      light.addColorStop(.4, 'rgba(255,196,90,.4)');
-      light.addColorStop(1, 'rgba(255,180,70,0)');
+      light.addColorStop(.18, 'rgba(240,255,200,1)');
+      light.addColorStop(.4, 'rgba(196,242,51,.4)');
+      light.addColorStop(1, 'rgba(170,220,40,0)');
       pen.fillStyle = light;
       pen.fillRect(0, 0, 64, 64);
       glowMap = new THREE.CanvasTexture(canvas);
@@ -177,8 +177,8 @@ window.NTSScene = (function () {
       side: THREE.BackSide,
       vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
       fragmentShader: `varying vec3 p; void main(){
-        vec3 c = mix(vec3(.09,.08,.10), vec3(.24,.20,.29), smoothstep(-.5,.7,p.y));
-        c += vec3(3.3,2.3,.95) * smoothstep(.30,.0,abs(p.y-.04)) * smoothstep(-.1,-1.,p.z);
+        vec3 c = mix(vec3(.05,.06,.08), vec3(.10,.17,.36), smoothstep(-.5,.7,p.y));
+        c += vec3(1.7,2.3,2.5) * smoothstep(.30,.0,abs(p.y-.04)) * smoothstep(-.1,-1.,p.z);
         c += vec3(2.2,2.3,2.6) * smoothstep(.72,.9,dot(p,normalize(vec3(-.5,.75,.6))));
         c += vec3(1.1,1.1,1.3) * smoothstep(.8,.95,dot(p,normalize(vec3(.9,.1,.5))));
         gl_FragColor = vec4(c,1.);
@@ -194,8 +194,8 @@ window.NTSScene = (function () {
   function buildEmblem(small) {
     const emblem = new THREE.Group(), letters = [];
     const white = metal(0xf4f6ff, .35, .22);
-    const gold = metal(0xf3bf4c, .8, .26);
-    const navy = metal(0x6b587c, .6, .3);
+    const gold = metal(0xf5a425, .8, .26);
+    const navy = metal(0x16489a, .6, .3);
 
     const globe = new THREE.Group();
     globe.add(new THREE.Mesh(new THREE.SphereGeometry(5, small ? 40 : 64, small ? 28 : 44), navy));
@@ -251,7 +251,7 @@ window.NTSScene = (function () {
     orbit.add(band);
     // a spark that runs along the orbit and lights the letters as it passes
     const comet = new THREE.Group();
-    comet.add(new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 12), flat(0xfff4d8)), glow(3.6), new THREE.PointLight(0xffc45e, 3.2, 13, 1.4));
+    comet.add(new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 12), flat(0xf6ffd8)), glow(3.6), new THREE.PointLight(0xc4f233, 3.2, 13, 1.4));
     orbit.add(comet);
     orbit.rotation.set(.2, 0, .27);
     emblem.add(orbit);
@@ -267,14 +267,14 @@ window.NTSScene = (function () {
     curve.getTangentAt = curve.getTangent;
     const make = (radius, hex) => new THREE.Mesh(
       new THREE.TubeGeometry(curve, tubular, radius, radial), flat(hex));
-    const track = make(.13, 0xb3a0c4), lit = make(.21, 0xf3bf4c);
+    const track = make(.13, 0x4d86c4), lit = make(.21, 0xc4f233);
     group.add(track, lit);
 
     const markers = STOPS.map(stop => {
       const marker = new THREE.Group(), base = pathPoint(stop);
       const post = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, 4.4, 8), flat(0xfff1d6));
       post.position.y = 2;
-      const flag = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.5, 10, 1), flat(0x6b587c, {side: THREE.DoubleSide}));
+      const flag = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.5, 10, 1), flat(0xc4f233, {side: THREE.DoubleSide}));
       flag.geometry.translate(1.35, 0, 0);
       flag.position.y = 3.35;
       marker.add(post, flag);
@@ -345,8 +345,8 @@ window.NTSScene = (function () {
           vec2 at = vAt.xy / vAt.w + wave * vec2(.004, .011) * calmness;
           c = mix(c, texture2D(uMirror, clamp(at, .002, .998)).rgb, uHas);
           float facing = pow(1. - max(-d.y, 0.), 2.2);
-          c = mix(mix(vec3(.090,.080,.110), vec3(.300,.250,.360), uDay), c, .34 + .6 * facing);
-          c += vec3(1.,.78,.38) * pow(max(dot(r, uSun), 0.), 260.) * .9;
+          c = mix(mix(vec3(.012,.045,.095), vec3(.020,.150,.300), uDay), c, .34 + .6 * facing);
+          c += vec3(.80,1.,.50) * pow(max(dot(r, uSun), 0.), 260.) * .9;
           float haze = 1. - exp(-pow(dist / 185., 2.));
           gl_FragColor = vec4(mix(c, sky(vec3(d.x, .02, d.z)), haze), 1.);
         }`
@@ -395,7 +395,7 @@ window.NTSScene = (function () {
           gl_PointSize = uSize * (.5 + fract(p.z * 7.)) * 130. / -v.z;
           gl_Position = projectionMatrix * v;
         }`,
-      fragmentShader: 'uniform float uShow; varying float vOn; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(1.,.80,.42, smoothstep(.5, 0., d) * vOn * uShow * .8); }'
+      fragmentShader: 'uniform float uShow; varying float vOn; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(.80,1.,.42, smoothstep(.5, 0., d) * vOn * uShow * .8); }'
     }));
   }
 
@@ -413,14 +413,14 @@ window.NTSScene = (function () {
     const logo = buildEmblem(small), route = buildPath(small), birds = buildBirds(small ? 14 : 26);
     logo.emblem.position.set(0, 11, 38);
     scene.add(logo.emblem, route.group, birds.mesh);
-    const key = new THREE.DirectionalLight(0xfff2e0, 1.5), rim = new THREE.DirectionalLight(0xffc873, 2.2);
+    const key = new THREE.DirectionalLight(0xfff2e0, 1.5), rim = new THREE.DirectionalLight(0x9fd0ff, 2.2);
     key.position.set(-14, 18, 30);
     rim.position.set(12, 8, -30);
     scene.add(key, rim);
     const water = buildLake(uniforms, small), dust = buildDust(small ? 70 : 150);
     dust.material.uniforms.uSize.value = Math.min(devicePixelRatio || 1, 2);
     // the sun's glow behind the logo
-    const halo = glow(46, 0xffc25a);
+    const halo = glow(46, 0x4aa0ff);
     halo.position.set(4, 1, -16);
     halo.material.opacity = .5;
     logo.emblem.add(halo);
@@ -546,7 +546,7 @@ window.NTSScene = (function () {
       look.set(point.x, point.y + mix(1.5, 2.6, t), point.z);
     }
 
-    const gold = color(0xf3bf4c), red = color(0x6b587c);
+    const gold = color(0xc4f233), red = color(0xc4f233);
     // The opening: the sun comes up while the globe grows, the letters fly in and the orbit closes.
     let opening = scrolled() > .05 ? 9 : 0;
     const arrive = (from, length) => {

@@ -1,6 +1,6 @@
 /* The home page's look for the login page and portal: 3D scene in midnight black, blue and lime green. Dark in every device setting. */
 :root{--bg:#0b1626;--soft:#f1f4f8;--tx:#093e78;--mu:#1255a1;--bd:#c8d6e5;--fd:#94abc5;--ac:#0a4a90;--ach:#b2e01f;--sel:#d8e1ec;--sltx:#b2e01f;--navy:#0a4684;--navd:#093e78;--gold:#c4f233}
-@media all{:root{--bg:#05182d;--card:#093e78;--soft:#07213f;--tx:#e5ebf2;--mu:#aac3df;--bd:#0e427e;--fd:#0a4a90;--ac:#d3f95c;--ach:#4d81bc;--sel:#0a4684;--sltx:#d9f87f}}
+:root{--bg:#05182d;--card:#093e78;--soft:#07213f;--tx:#e5ebf2;--mu:#aac3df;--bd:#0e427e;--fd:#0a4a90;--ac:#d3f95c;--ach:#4d81bc;--sel:#0a4684;--sltx:#d9f87f}
 body{font-family:"Anek Latin",Poppins,system-ui,sans-serif;font-size:16px}
 .nts3d{position:absolute;inset:0 0 auto;z-index:0;overflow:hidden;background:linear-gradient(#0b0b0c,#0a3a70 55%,#9db5d0)}
 .nts3d canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .8s}.nts3d.on canvas{opacity:1}
@@ -11,11 +11,11 @@ h1,h2,.card h3{font-stretch:110%}
 /* faint contour lines on the working area, as on the home page */
 body.in::before,.panel::before{content:"";position:fixed;inset:0;z-index:0;background:url(assets/contours.svg) 50% 50%/max(1500px,100%) auto;opacity:.05;pointer-events:none}
 .panel{position:relative;background:linear-gradient(160deg,var(--card) 50%,var(--sel))}.panel::before{position:absolute}.panel .box{position:relative}
-@media all{body.in::before,.panel::before{filter:invert(1);opacity:.06}}
+body.in::before,.panel::before{filter:invert(1);opacity:.06}
 /* buttons: the home page's raised keys. Green = sign in and check in, sand = check out, purple = other main actions, white = second choices and row actions, red text = remove or reject.
    A button that can't be pressed is flat. */
 :root{--k:#fff;--k2:#e7edf3;--ke:#a6b9cf;--kt:#0a4684;--kr:#a12c2f;--off:#dae5f1;--offb:#8fb0d5;--offt:#b2e01f}
-@media all{:root{--k:#0a4684;--k2:#0b3360;--ke:#7f93ad;--kt:#e5ebf2;--kr:#ffb3ae;--off:#0a315e;--offb:#0a4a90;--offt:#cad9eb}}
+:root{--k:#0a4684;--k2:#0b3360;--ke:#7f93ad;--kt:#e5ebf2;--kr:#ffb3ae;--off:#0a315e;--offb:#0a4a90;--offt:#cad9eb}
 .b,.g,.box .go,body[data-scene] button{--face:linear-gradient(#d3f95c,#b2e01f);--edge:#6f8f12;position:relative;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overflow:hidden;isolation:isolate;background:var(--face);border:0;border-radius:9px;color:#fff;font-weight:650;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 var(--edge),0 9px 16px -7px rgba(0,0,0,.5);transition:transform .22s cubic-bezier(.3,1.6,.5,1),box-shadow .15s,filter .2s}
 .b:hover,.g:hover,.box .go:hover,body[data-scene] button:hover{background:var(--face);filter:brightness(1.05)}
 .box .go,body[data-scene] button,.today .b:last-child{--face:linear-gradient(#d9f87f,#b2e01f);--edge:#6f8f12;color:#093e78}
@@ -35,7 +35,7 @@ body.in::before,.panel::before{content:"";position:fixed;inset:0;z-index:0;backg
 .g:disabled,.g:disabled:hover{background:var(--soft);color:var(--mu);box-shadow:inset 0 0 0 1px var(--bd);filter:none;transform:none!important}
 .today .b{font-size:16px;font-weight:700;min-height:48px;border-radius:10px}
 .today .b:first-child:disabled{--off:#dae5f1;--offb:#8fb0d5;--offt:#b2e01f}.today .b:last-child:disabled{--off:#dbe4ee;--offb:#9ab3cf;--offt:#30445a}
-@media all{.today .b:first-child:disabled{--off:#0a315e;--offb:#0a4a90;--offt:#cad9eb}.today .b:last-child:disabled{--off:#303c4a;--offb:#556b85;--offt:#d9f87f}}
+.today .b:first-child:disabled{--off:#0a315e;--offb:#0a4a90;--offt:#cad9eb}.today .b:last-child:disabled{--off:#303c4a;--offb:#556b85;--offt:#d9f87f}
 input[type=file]::file-selector-button{margin-right:10px;padding:7px 13px;border:1px solid var(--ke);border-radius:8px;background:linear-gradient(var(--k),var(--k2));color:var(--kt);font:inherit;font-weight:650;cursor:pointer}
 .hg{border-color:#ffffff80;border-radius:9px;background:rgba(4,8,16,.38);font-weight:600;transition:background .2s,color .2s,border-color .2s}.hg:hover{background:#c4f233;border-color:#c4f233;color:#093e78}
 .slip .g{--k:#fff;--k2:#e7edf3;--ke:#a6b9cf;background:var(--face);color:#0a4684}.slip .b{background:var(--face)}
@@ -67,8 +67,8 @@ body.out .nts3d::after{background:linear-gradient(rgba(4,8,16,0) 25%,rgba(4,8,16
 .stat.level::before,.stat.level::after{content:"";position:absolute;z-index:-1;left:-120px;right:0;bottom:0;height:calc(var(--level)*1%);background:var(--tide,rgba(196,242,51,.26));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='300' preserveAspectRatio='none'%3E%3Cpath d='M0 7Q30-5 60 7T120 7V300H0z'/%3E%3C/svg%3E") repeat-x 0 0;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='300' preserveAspectRatio='none'%3E%3Cpath d='M0 7Q30-5 60 7T120 7V300H0z'/%3E%3C/svg%3E") repeat-x 0 0;animation:tide 5s linear infinite}
 .stat.level::after{--tide:rgba(196,242,51,.16);animation-duration:8s;animation-direction:reverse}
 @keyframes tide{to{transform:translateX(120px)}}
-@media all{.stat.level{--tide:rgba(196,242,51,.34)}.stat.level::after{--tide:rgba(196,242,51,.2)}}
-@media(prefers-reduced-motion:reduce){.stat.level::before,.stat.level::after{animation:none}}
+.stat.level{--tide:rgba(196,242,51,.34)}.stat.level::after{--tide:rgba(196,242,51,.2)}
+@media(prefers-reduced-motion:reduce){.stat.level::before,.stat.level::after{animation:none!important}}
 
 /* portal */
 body.in .nts3d{height:232px}
@@ -105,17 +105,20 @@ body[data-scene=emblem] .nts3d{position:fixed;inset:0}
 body[data-scene=emblem]>main{position:relative;z-index:1;border:0;box-shadow:0 40px 80px -30px rgba(4,8,16,.8);animation:swing .7s cubic-bezier(.2,.8,.2,1) both}
 body[data-scene=band] .nts3d{height:240px}
 body[data-scene=band]>main{position:relative;z-index:1;padding-top:276px}
-body[data-scene=band]>main>p:first-child{position:absolute;top:24px;margin:0}body[data-scene=band]>main>p:first-child a{display:inline-block;padding:8px 16px;border-radius:6px;background:#fff;color:#b2e01f;font-weight:600;text-decoration:none}
+body[data-scene=band]>main>p:first-child{position:absolute;top:24px;margin:0}body[data-scene=band]>main>p:first-child a{display:inline-block;padding:8px 16px;border-radius:6px;background:#c4f233;color:#0b0b0c;font-weight:600;text-decoration:none}
 body[data-scene=band] h1{font-size:clamp(34px,6vw,48px);line-height:1.05}
 /* midnight version: one dark set of colours for the portal */
 :root{color-scheme:dark;--bg:#0b0b0c;--card:#0f1a2a;--soft:#13233a;--tx:#f1f6fd;--mu:#a9bdd6;--bd:#1f3653;--fd:#35608f;--ac:#c4f233;--ach:#d3f95c;--sel:#0a2c55;--sltx:#c4f233;--navy:#093e78;--navd:#0b0b0c;--gold:#c4f233;
---ok:#8ff0b0;--okb:#0f3a26;--bad:#ff9d96;--badb:#43191c;--wn:#ffd27a;--wnb:#3a2a0c;--k:#17365b;--k2:#102844;--ke:#2c5688;--kt:#eaf2fc;--off:#12233a;--offb:#29486d;--offt:#a9bdd6}
+--ok:#8ff0b0;--okb:#0f3a26;--bad:#ff9d96;--badb:#43191c;--error:#ff9d96;--rd:#c4f233;--wn:#ffd27a;--wnb:#3a2a0c;--k:#17365b;--k2:#102844;--ke:#2c5688;--kt:#eaf2fc;--off:#12233a;--offb:#29486d;--offt:#a9bdd6}
 .b{--face:linear-gradient(#1668c0,#0a4684);--edge:#041d3a;color:#fff}
 .today .b:first-child,.today .b:last-child{--face:linear-gradient(#d3f95c,#b2e01f);--edge:#6f8f12;color:#0b0b0c}
 .today .b:first-child:disabled,.today .b:last-child:disabled{--off:#12233a;--offb:#29486d;--offt:#a9bdd6;color:#a9bdd6}
 .panel{background:linear-gradient(160deg,#0b0b0c 45%,#093e78)}.usr .av{background:#c4f233;color:#0b0b0c}.hero h1 span{color:#c4f233}
 .box .lg{padding:8px;margin-left:0}.card,.grid{box-shadow:0 18px 34px -24px #000}
-.stat.level{--tide:rgba(196,242,51,.8);color:#0b0b0c}.stat.level::after{--tide:rgba(196,242,51,.35)}
+/* white figures stay readable at any level: blue water with a thin lime line on top */
+.stat.level{--tide:#c4f233;color:#fff;text-shadow:0 0 2px #0b0b0c,0 0 3px #0b0b0c,0 0 5px #0b0b0c,0 1px 6px #0b0b0c}.stat.level::before,.stat.level::after{animation:tide 5s linear infinite}
+.stat.level::after{--tide:linear-gradient(#1261b6,#093e78);height:calc(var(--level)*1% - 4px)}
+.b[onclick*="'VERIFIED'"],.g[value=APPROVED]{color:#0b0b0c}
 .hg:hover{background:#c4f233;border-color:#c4f233;color:#0b0b0c}
 @media(min-width:1001px){.tabs .on,.tabs .on:hover{background:linear-gradient(#1261b6,#093e78);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #041d3a}.tabs .on .ic{color:#c4f233}}
 .slip{--ac:#093e78;--sltx:#093e78}.slip .g{background:#fff;color:#093e78}
