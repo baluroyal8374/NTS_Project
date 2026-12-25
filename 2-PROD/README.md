@@ -51,12 +51,12 @@ HR creates the accounts under **People**.
 
 | Part | Built with |
 |---|---|
-| Front end | HTML, CSS and plain JavaScript with no build step; three.js, GSAP and Lenis are included in the repository |
+| Front end | HTML, CSS and plain JavaScript with no build step; three.js, GSAP and Lenis are included in `netlify-site/assets/vendor/` |
 | Back end | Java 21, Spring Boot 3.3 (WebFlux, Security, R2DBC, Mail), JWT sign-in |
 | Database | MySQL |
 | Hosting | Google Cloud VM: Nginx serves the site and forwards `/api/` to the back end |
 
-## Repository layout
+## Folder layout
 
 ```text
 2-PROD/
@@ -81,6 +81,8 @@ HR creates the accounts under **People**.
 
 ## Run locally
 
+Run the commands from this `2-PROD` folder.
+
 You need Java 21, Maven and MySQL.
 
 1. Create an empty database. The tables are created when the back end starts.
@@ -92,7 +94,7 @@ You need Java 21, Maven and MySQL.
 2. Set the environment variables and start the back end (macOS, Linux or Git Bash):
 
    ```bash
-   cd 2-PROD/backend
+   cd backend
    export DB_USER=<your database user>
    export DB_PASS=<your database password>
    export JWT_SECRET="$(openssl rand -base64 48)"
@@ -104,10 +106,10 @@ You need Java 21, Maven and MySQL.
 3. Open <http://localhost:9091> for the portal. `SEED_DEMO_USERS=true` adds demo accounts to an empty
    database; they are defined in `Seeder.java`.
 
-To see the public website, serve its folder from the repository root and open <http://localhost:5500>:
+To see the public website, serve its folder and open <http://localhost:5500>:
 
 ```bash
-python3 -m http.server 5500 --directory 2-PROD/netlify-site
+python3 -m http.server 5500 --directory netlify-site
 ```
 
 Served this way, the pages have no API behind them, so use port 9091 to test the portal.
@@ -142,5 +144,5 @@ Payroll rules are under `payroll:` in `application.yml`.
 
 ## Deploy (GCP VM, Nginx)
 
-Follow [DEPLOY-PROD.md](2-PROD/DEPLOY-PROD.md) for server settings, database upgrades, Nginx and the files to
+Follow [DEPLOY-PROD.md](DEPLOY-PROD.md) for server settings, database upgrades, Nginx and the files to
 copy. Back-end changes need a new jar and a restart of the back-end service.
