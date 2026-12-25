@@ -49,6 +49,23 @@ Approved leave uses the portal's Monday–Saturday workweek. The balance is the 
 HR has made available. An approval can update an existing payslip for the affected employee and month.
 Days with recorded work require an attendance correction before they can become leave.
 
+## Missed attendance (2-day rule)
+
+Employees and interns can fill in a missed Monday–Saturday day for 2 calendar days, from **My attendance**.
+After that, a day with nothing recorded becomes Absent. The check runs at 00:10 IST each night and whenever the
+backend starts. A check-in without a check-out stays Present with a blank check-out. Students are not included.
+
+The first start also marks old blank days. Each person counts from the day after their account was created, or from
+their first attendance record if the audit log has no creation entry. Days that hold any record, and days in a
+pending leave request, are left alone. Payslips do not change, because a blank day is already loss of pay.
+There is no holiday list: mark public holidays as Leave (L) in the register, or they become Absent.
+
+1. Back up the database.
+2. Run `mysql -u YOUR_MYSQL_ADMIN -p < 2-PROD/preview-auto-absent.sql` to see how many days each person would get.
+   It only reads. Correct anything that looks wrong in the register first.
+3. Run `mvn clean package` in `2-PROD/backend` with Java 21 and restart `nts-hrms`. No table changes are needed.
+4. **Audit log** then shows one "ATTENDANCE_AUTO_ABSENT" entry per person. HR can still correct any day.
+
 ## Site Visits on the GCP VM
 
 1. On the VM, run `mysql -u YOUR_MYSQL_ADMIN -p < 2-PROD/migrate-site-visit-details.sql` from the extracted project root.
