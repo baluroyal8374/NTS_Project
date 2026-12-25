@@ -5,34 +5,49 @@ and training provider with branches in Bengaluru, Tirupati and Nellore.
 
 Live site: <https://narayanadritechnology.com>
 
-## What is in it
+## Who signs in
+
+Everyone uses the same sign-in page (`/login`) with a user ID and password. The role decides which tabs they see.
+
+| Role | ID | Tabs |
+|---|---|---|
+| **HR admin** | Set by NTS | Attendance, People, Payroll, Documents, Work logs, Leave, Certificates, Audit log, Site visits |
+| **Employee** | `NTS…` | My attendance, Payslips, My documents, Work log, My leave |
+| **Intern** | `INT…` | My attendance, My documents, Work log, My leave, My certificates |
+| **Student** | `STU…` | My attendance, Work log, My certificates |
+
+HR creates the accounts under **People**.
+
+## Features
 
 **Public website**
+- Home page with software services, Placewise (the NTS placement-readiness product), courses, internships, branches, FAQ and an enquiry form.
+- 3D scenes and scroll animations.
+- Certificate verification page, privacy policy and terms.
 
-- Home page: software services, Placewise (the NTS placement-readiness product), courses, internships,
-  branches, FAQ and an enquiry form
-- 3D scenes and scroll animations
-- Certificate verification page, privacy policy and terms
+**HR admin**
+- **People**: add students, interns and employees, with a salary preview, and set recovery emails.
+- **Attendance**: see and correct everyone's attendance.
+- **Payroll**: run monthly payslips, calculated from annual CTC and attendance.
+- **Documents and work logs**: verify or reject uploaded certificates, and review everyone's work logs.
+- **Leave**: approve or reject requests and set paid-leave balances.
+- **Certificates**: issue PDF certificates to students and interns.
+- **Audit log and site visits**: a record of HR actions, and website visits by time, device and IP address.
 
-**Portal**
+**Employees and interns**
+- Check in and check out each day.
+- Upload education and experience certificates (PDF, JPG or PNG, up to 5 MB each).
+- Keep a daily work log and link a Google Sheet.
+- Request paid or unpaid leave.
+- Employees see their payslips. Interns download their certificates.
 
-Each person signs in with their user ID and sees the tabs for their role.
+**Students**
+- Check in and check out, keep a work log and download their certificates.
 
-| Role | ID prefix | Tabs |
-|---|---|---|
-| HR admin | | Attendance, People, Payroll, Documents, Work logs, Leave, Certificates, Audit log, Site visits |
-| Employee | `NTS` | My attendance, Payslips, My documents, Work log, My leave |
-| Intern | `INT` | My attendance, My documents, Work log, My leave, My certificates |
-| Student | `STU` | My attendance, Work log, My certificates |
+**Everyone**
+- Change their own password, or reset a forgotten one by an emailed link that works for 30 minutes (needs SMTP settings and a recovery email).
 
-- **Attendance:** daily check-in and check-out, with corrections by HR
-- **Payroll:** monthly payslips calculated from annual CTC and attendance
-- **Documents:** education and experience certificates (PDF, JPG or PNG, up to 5 MB each), checked by HR
-- **Leave:** paid and unpaid requests, HR approval and paid-leave balances
-- **Certificates:** PDFs issued by HR that anyone can check on the verification page
-- **Password recovery:** an emailed reset link that works for 30 minutes (needs SMTP settings)
-
-## Technology
+## Tech
 
 | Part | Built with |
 |---|---|
@@ -64,7 +79,7 @@ Each person signs in with their user ID and sees the tabs for their role.
 
 `netlify-site` is only a folder name. Nothing is hosted on Netlify.
 
-## Run it on your computer
+## Run locally
 
 You need Java 21, Maven and MySQL.
 
@@ -115,7 +130,7 @@ The back end reads these environment variables. Never commit real values.
 
 Payroll rules are under `payroll:` in `application.yml`.
 
-## Making changes
+## Branches and changes
 
 - Work on a branch and open a pull request. Treat a merge to `main` as a change to the live site.
 - These files exist in both `netlify-site/` and `backend/src/main/resources/static/` and must stay identical:
@@ -125,7 +140,7 @@ Payroll rules are under `payroll:` in `application.yml`.
   and messages, so make portal changes in both copies.
 - There are no automated tests yet. Check changes by hand on a phone and a computer.
 
-## Deployment
+## Deploy (GCP VM, Nginx)
 
 Follow [DEPLOY-PROD.md](2-PROD/DEPLOY-PROD.md) for server settings, database upgrades, Nginx and the files to
 copy. Back-end changes need a new jar and a restart of the back-end service.
