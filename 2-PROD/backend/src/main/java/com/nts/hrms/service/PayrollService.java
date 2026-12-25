@@ -46,21 +46,22 @@ public class PayrollService {
         return users.findByRole("EMPLOYEE").map(AppUser::userCode).collectList()
                 .flatMapMany(Flux::fromIterable)
                 .concatMap(code -> transactions.transactional(users.lockAccount(code)
-                        .flatMap(u -> generate(u, month, force, false, actor))))
+                        .flatMap(u -> generate(u, month, force, null, actor))))
                 .count();
     }
 
-    /** Runs within the leave approval transaction, which holds the lock for this person. */
-    public Mono<Void> refreshForLeave(AppUser user, List<YearMonth> months, String actor) {
-        return Flux.fromIterable(months).concatMap(month -> generate(user, month, true, true, actor)).then();
+    /** Recalculates payslips that already exist. Runs within the caller's transaction, which holds the lock for this person. */
+    public Mono<Void> refreshExisting(AppUser user, List<YearMonth> months, String actor, String reason) {
+        return Flux.fromIterable(months).concatMap(month -> generate(user, month, true, reason, actor)).then();
     }
 
-    private Mono<Payslip> generate(AppUser u, YearMonth month, boolean force, boolean onlyExisting, String actor) {
+    /** With a refresh reason, only a payslip that already exists is recalculated. */
+    private Mono<Payslip> generate(AppUser u, YearMonth month, boolean force, String refreshReason, String actor) {
         if (!"EMPLOYEE".equals(u.role()) || u.annualCtc() == null) return Mono.empty();
         String m = month.toString();
         return slips.findByUserCodeAndPayMonth(u.userCode(), m).map(Optional::of).defaultIfEmpty(Optional.empty())
                 .flatMap(existing -> {
-                    if (existing.isPresent() && !force || existing.isEmpty() && onlyExisting) return Mono.empty();
+                    if (existing.isPresent() && !force || existing.isEmpty() && refreshReason != null) return Mono.empty();
                     return att.findByUserCodeAndAttDateBetween(u.userCode(), month.atDay(1), month.atEndOfMonth())
                             .collectList().flatMap(rows -> {
                                 int workDays = (int) WorkDays.between(month.atDay(1), month.atEndOfMonth()).count();
@@ -80,7 +81,7 @@ public class PayrollService {
                                         u.annualCtc(), LocalDateTime.now(AppTime.IST));
                                 String action = existing.isPresent() ? "PAYSLIP_REGENERATED" : "PAYSLIP_GENERATED";
                                 String detail = m + " · " + paid + " paid / " + loss + " loss-of-pay day(s), including "
-                                        + unpaidLeave + " unpaid leave day(s)" + (onlyExisting ? " · Approved leave" : "");
+                                        + unpaidLeave + " unpaid leave day(s)" + (refreshReason != null ? " · " + refreshReason : "");
                                 return slips.save(payslip).flatMap(saved -> audit.record(actor, action, u.userCode(), detail).thenReturn(saved));
                             });
                 });

@@ -121,7 +121,7 @@ public class LeaveService {
                                 return Mono.error(conflict("Approved leave already exists on " + day));
                             return attendance.save(row.withStatus(status));
                         })))
-                .then(payroll.refreshForLeave(user, days.stream().map(YearMonth::from).distinct().toList(), actor));
+                .then(payroll.refreshExisting(user, days.stream().map(YearMonth::from).distinct().toList(), actor, "Approved leave"));
     }
 
     private Mono<Void> debit(String user, int days) {
