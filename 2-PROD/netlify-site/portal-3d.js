@@ -42,7 +42,7 @@
 
   /* Sign-in effects. login() calls these if they are here; signing in itself does not depend on them.
      start: water begins to flow into the Sign in button. done: it fills to the end, then the portal opens.
-     wrong: the water turns purple and drains away, and the two fields are highlighted until something is typed. */
+     wrong: the water turns amber and drains away, and the two fields are highlighted until something is typed. */
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let tank = null;
   function fillButton(button) {
@@ -83,7 +83,7 @@
       pen.clearRect(0, 0, width, height);
       pen.save();
       // two layers with a rippling front edge, the paler one a little ahead
-      for (const [ahead, fill, speed] of [[7, self.red ? '#c4b5fd' : '#7fa88d', 5], [0, self.red ? '#8b5cf6' : '#2a5239', 7]]) {
+      for (const [ahead, fill, speed] of [[7, self.red ? '#ffd890' : '#e6ff8f', 5], [0, self.red ? '#ffb020' : '#c4f233', 7]]) {
         const edge = self.level * (width + 26) - 13 + ahead;
         pen.fillStyle = fill;
         pen.beginPath();
@@ -92,11 +92,11 @@
         pen.lineTo(0, height);
         pen.fill();
       }
-      write('#1f3d2b');
+      write('#fff');
       pen.clip();
-      pen.fillStyle = self.red ? '#8b5cf6' : '#2a5239';
+      pen.fillStyle = self.red ? '#ffb020' : '#c4f233';
       pen.fillRect(0, 0, width, height);
-      pen.fillStyle = 'rgba(255,255,255,.35)';
+      pen.fillStyle = 'rgba(255,255,255,.65)';
       for (let i = 0; i < 14; i++) {
         const x = (i * 53 + time * 26) % width, y = height - (i * 17 + time * (14 + i % 5 * 5)) % height;
         if (x > self.level * width - 14) continue;
@@ -104,7 +104,7 @@
         pen.arc(x, y, 1.2 + i % 3, 0, 7);
         pen.fill();
       }
-      write('#fff');
+      write('#0b0b0c');
       pen.restore();
       requestAnimationFrame(flow);
     });

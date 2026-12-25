@@ -10,8 +10,8 @@ window.NTSObjects = (function () {
   function materials() {
     const {metal, flat} = NTSScene;
     return {
-      gold: metal(0x8b5cf6, .3, .28), red: metal(0xcbb585, .3, .32), white: metal(0xf4f6ff, .25, .28),
-      page: metal(0xe9e4f2, 0, .7), deep: metal(0x2b5a3f, .35, .32), navy: metal(0x4f9470, .4, .3), glow: flat(0xc9b3ff)
+      gold: metal(0xb4e22a, .25, .3), red: metal(0x5aa6f2, .3, .32), white: metal(0xf4f6ff, .25, .28),
+      page: metal(0xe9e4f2, 0, .7), deep: metal(0x0f5cae, .35, .32), navy: metal(0x2f86e0, .4, .3), glow: flat(0xe3ff8a)
     };
   }
   function add(group, geometry, material, x = 0, y = 0, z = 0) {
@@ -337,7 +337,7 @@ window.NTSObjects = (function () {
     java(group) {
       const profile = [[0, -1.3], [.82, -1.3], [1.0, -1.12], [1.32, .72], [1.4, .8], [1.3, .84], [1.18, .7], [.9, -.98], [0, -1.02]];
       add(group, new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(...p)), 56), paint.red).material.side = THREE.DoubleSide;
-      add(group, new THREE.CylinderGeometry(1.13, 1.13, .06, 48), NTSScene.metal(0x1f3d2b, 0, .18), 0, .48);
+      add(group, new THREE.CylinderGeometry(1.13, 1.13, .06, 48), NTSScene.metal(0x0b0b0c, 0, .18), 0, .48);
       add(group, new THREE.TorusGeometry(.56, .15, 16, 40, Math.PI * 1.15), paint.red, 1.18, -.14).rotation.z = -Math.PI * .56;
       add(group, new THREE.CylinderGeometry(1.95, 1.45, .16, 56), paint.white, 0, -1.4);
       const steam = [-.42, 0, .42].map((x, i) => {
@@ -414,7 +414,7 @@ window.NTSObjects = (function () {
       }
       const lens = new THREE.Group();
       add(lens, new THREE.TorusGeometry(1.2, .16, 20, 64), paint.gold);
-      const glass = NTSScene.metal(0xe6f0e4, .2, .05, {transparent: true, opacity: .16});
+      const glass = NTSScene.metal(0xdcebfb, .2, .05, {transparent: true, opacity: .16});
       add(lens, new THREE.CylinderGeometry(1.14, 1.14, .06, 48), glass).rotation.x = Math.PI / 2;
       const handle = new THREE.Group();
       add(handle, new THREE.CylinderGeometry(.13, .13, .4, 20), paint.gold, 0, -1.48);
@@ -450,13 +450,13 @@ window.NTSObjects = (function () {
     const shape = new THREE.Shape(COAST.map(point => new THREE.Vector2(...project(point))));
     const land = new THREE.ExtrudeGeometry(shape, {depth: .5, bevelThickness: .05, bevelSize: .04, bevelSegments: 2});
     land.rotateX(-Math.PI / 2);
-    add(group, land, NTSScene.metal(0xb9a06a, .1, .6), 0, -.55);
+    add(group, land, NTSScene.metal(0x0d57a6, .3, .45), 0, -.55);
     const pins = {}, places = Object.entries(BRANCHES).map(([name, place]) => {
       const [x, y] = project(place), pin = new THREE.Group();
       add(pin, new THREE.ConeGeometry(.2, .85, 24), paint.gold, 0, .42).rotation.x = Math.PI;
       add(pin, new THREE.SphereGeometry(.34, 28, 20), paint.gold, 0, 1.0);
       add(pin, new THREE.SphereGeometry(.15, 18, 12), paint.white, 0, 1.0, .25);
-      const ring = add(pin, new THREE.RingGeometry(.3, .37, 40), NTSScene.flat(0x8b5cf6, {transparent: true, side: THREE.DoubleSide}), 0, .03);
+      const ring = add(pin, new THREE.RingGeometry(.3, .37, 40), NTSScene.flat(0xc4f233, {transparent: true, side: THREE.DoubleSide}), 0, .03);
       ring.rotation.x = -Math.PI / 2;
       pin.position.set(x, 0, -y);
       pin.scale.setScalar(1.25);
@@ -495,7 +495,7 @@ window.NTSObjects = (function () {
     const newScene = () => {
       const scene = new THREE.Scene(), group = new THREE.Group();
       scene.environment = env;
-      const key = new THREE.DirectionalLight(0xffffff, 1.7), rim = new THREE.DirectionalLight(0xf3e3c0, 1.2);
+      const key = new THREE.DirectionalLight(0xffffff, 1.7), rim = new THREE.DirectionalLight(0xcfe6ff, 1.2);
       key.position.set(-3, 6, 6);
       rim.position.set(5, 2, -4);
       scene.add(group, key, rim);
