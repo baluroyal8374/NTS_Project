@@ -29,7 +29,7 @@
   async function start3d() {
     try {
       await load('assets/vendor/three.min.js?v=134');
-      await Promise.all([load('home-scene.js?v=2'), load('home-objects.js?v=2')]);
+      await Promise.all([load('home-scene.js?v=3'), load('home-objects.js?v=3')]);
       NTSScene.start({
         stage, canvas: document.getElementById('scene'), calm, onStop: showStop,
         onReady: () => root.classList.add('ready3d')

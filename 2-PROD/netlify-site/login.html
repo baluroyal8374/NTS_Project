@@ -122,7 +122,7 @@ td time,[data-plain] td,[data-plain] th{white-space:normal}
 @media print{@page{size:A4;margin:0}.slip.inv{margin:10mm;width:calc(100% - 20mm);max-width:none;box-shadow:none}}
 .hr-wrap{white-space:normal;min-width:12ch;max-width:34ch;display:inline-block;overflow-wrap:anywhere}
 </style>
-<link rel="stylesheet" href="portal-3d.css?v=3">
+<link rel="stylesheet" href="portal-3d.css?v=4">
 </head><body><div id="app"></div><script src="profile.js?v=4.8"></script><script src="hr-features.js?v=4.8"></script>
 <script>
 /* ===== CONFIGURATION (PRODUCTION) =====
@@ -151,7 +151,7 @@ async function api(p,method='GET',body){
  if(r.status===401&&tok){logout();throw new Error('Session expired')}
  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.message||(r.status>=500?'Service is temporarily unavailable. Please try again shortly.':'Something went wrong ('+r.status+')'))}return r.json()}
 function logout(){tok=null;me=null;sessionStorage.removeItem('nts_t');draw()}
-async function login(){try{const r=await api('/api/auth/login','POST',{userId:$('uid').value,password:$('pw').value});tok=r.token;me=r.user;sessionStorage.setItem('nts_t',tok);tab=me.role==='ADMIN'?'att':'att';draw()}catch(e){$('err').textContent=e.message}}
+async function login(){const fx=window.ntsSignIn;if(fx)fx.start();try{const r=await api('/api/auth/login','POST',{userId:$('uid').value,password:$('pw').value});tok=r.token;me=r.user;sessionStorage.setItem('nts_t',tok);tab=me.role==='ADMIN'?'att':'att';if(fx)await fx.done();draw()}catch(e){$('err').textContent=e.message;if(fx)fx.wrong(e.message)}}
 async function draw(){
  const generation=++drawGeneration;
  if(tok&&!me){
@@ -258,5 +258,5 @@ async function adminPay(){const[u,s]=await Promise.all([api('/api/admin/users'),
  <div class="card tw"><table><tr><th>ID</th><th>Name</th><th>Paid days</th><th>Gross</th><th>Deductions</th><th>Net pay</th><th></th></tr>${s.map((p,i)=>{const x=u.find(y=>y.userId===p.userCode)||{};return`<tr><td>${p.userCode}</td><td>${esc(x.name)}</td><td>${p.paidDays}/${p.workingDays}</td><td>${inr(p.gross)}</td><td>${inr(+p.pf+ +p.pt+ +p.tds)}</td><td><b>${inr(p.net)}</b></td><td><button class="b" onclick="open_(${i})">Payslip</button></td></tr>`}).join('')||'<tr><td colspan=7>No payslips for this month.</td></tr>'}</table></div>`}
 async function runPay(){try{const r=await api('/api/admin/payroll/run?month='+month+'&force=true','POST');alert(r.generated+' payslip(s) generated')}catch(e){alert(e.message)}draw()}
 draw();
-</script><script src="portal-3d.js?v=3"></script>
+</script><script src="portal-3d.js?v=4"></script>
 </body></html>

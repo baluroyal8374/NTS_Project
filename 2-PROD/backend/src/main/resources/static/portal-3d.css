@@ -1,8 +1,8 @@
-/* The home page's look for the login page and portal: sunrise scene, plum and red in place of blue and black. */
-:root{--bg:#f7f4f9;--soft:#faf7fb;--tx:#241a2b;--mu:#675a70;--bd:#e6dde4;--fd:#c9bac6;--ac:#a12c2f;--ach:#86211f;--sel:#fbe9e4;--sltx:#94262a;--navy:#3c1a44;--navd:#2a1539;--gold:#f5a425}
-@media(prefers-color-scheme:dark){:root{--bg:#241326;--card:#321c34;--soft:#2b172d;--tx:#f7eef4;--mu:#ccb6c8;--bd:#4b3050;--fd:#755379;--ac:#bb393b;--ach:#d04c4c;--sel:#5a2a45;--sltx:#ffd9a0}}
+/* The home page's look for the login page and portal: sunrise scene in charcoal, dusty purple and gold. */
+:root{--bg:#f6f4f8;--soft:#faf7fb;--tx:#2c2830;--mu:#635a6d;--bd:#e2dce7;--fd:#c3b8cc;--ac:#6b587c;--ach:#574766;--sel:#efeaf3;--sltx:#574766;--navy:#4d3f5a;--navd:#2c2830;--gold:#f3bf4c}
+@media(prefers-color-scheme:dark){:root{--bg:#211d25;--card:#2c2830;--soft:#27232b;--tx:#f5f1f7;--mu:#c6bbd0;--bd:#48404f;--fd:#6b587c;--ac:#7d6890;--ach:#8f7ba2;--sel:#4d3f5a;--sltx:#ffd9a0}}
 body{font-family:"Anek Latin",Poppins,system-ui,sans-serif;font-size:16px}
-.nts3d{position:absolute;inset:0 0 auto;z-index:0;overflow:hidden;background:linear-gradient(#2a1440,#7c2b3f 55%,#e2703a)}
+.nts3d{position:absolute;inset:0 0 auto;z-index:0;overflow:hidden;background:linear-gradient(#221e26,#5a4a69 55%,#d8ab55)}
 .nts3d canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .8s}.nts3d.on canvas{opacity:1}
 .nts3d::after{content:"";position:absolute;inset:0}
 #app{position:relative;z-index:1}body.in main{overflow-x:clip}
@@ -12,16 +12,15 @@ h1,h2,.card h3{font-stretch:110%}
 body.in::before,.panel::before{content:"";position:fixed;inset:0;z-index:0;background:url(assets/contours.svg) 50% 50%/max(1500px,100%) auto;opacity:.05;pointer-events:none}
 .panel{position:relative;background:linear-gradient(160deg,var(--card) 50%,var(--sel))}.panel::before{position:absolute}.panel .box{position:relative}
 @media(prefers-color-scheme:dark){body.in::before,.panel::before{filter:invert(1);opacity:.06}}
-/* buttons: the home page's raised keys. Gold = sign in and check out, sapphire = other main actions,
-   green = check in and approve, white = second choices and row actions, red text = remove or reject.
+/* buttons: the home page's raised keys. Gold = sign in and check out, purple = other main actions, white = second choices and row actions, red text = remove or reject.
    A button that can't be pressed is flat. */
-:root{--k:#fff;--k2:#f6eef6;--ke:#cdb9cd;--kt:#4a2352;--kr:#a12c2f;--off:#e3e9f7;--offb:#a9b9e0;--offt:#26427f}
-@media(prefers-color-scheme:dark){:root{--k:#553358;--k2:#46294a;--ke:#2a142d;--kt:#fbeefa;--kr:#ffb3ae;--off:#2a3358;--offb:#4d5c94;--offt:#d3dcfa}}
-.b,.g,.box .go,body[data-scene] button{--face:linear-gradient(#2f56b0,#17347a);--edge:#0a1a45;position:relative;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overflow:hidden;isolation:isolate;background:var(--face);border:0;border-radius:9px;color:#fff;font-weight:650;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 var(--edge),0 9px 16px -7px rgba(75,20,50,.5);transition:transform .22s cubic-bezier(.3,1.6,.5,1),box-shadow .15s,filter .2s}
+:root{--k:#fff;--k2:#f6eef6;--ke:#cdb9cd;--kt:#4d3f5a;--kr:#a12c2f;--off:#ece7f0;--offb:#bfb2cb;--offt:#574766}
+@media(prefers-color-scheme:dark){:root{--k:#4d4258;--k2:#3f3748;--ke:#1c181f;--kt:#f5f1f7;--kr:#ffb3ae;--off:#3a3342;--offb:#6b587c;--offt:#ddd2e6}}
+.b,.g,.box .go,body[data-scene] button{--face:linear-gradient(#7d6890,#574766);--edge:#392e44;position:relative;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overflow:hidden;isolation:isolate;background:var(--face);border:0;border-radius:9px;color:#fff;font-weight:650;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 var(--edge),0 9px 16px -7px rgba(60,48,72,.5);transition:transform .22s cubic-bezier(.3,1.6,.5,1),box-shadow .15s,filter .2s}
 .b:hover,.g:hover,.box .go:hover,body[data-scene] button:hover{background:var(--face);filter:brightness(1.05)}
-.box .go,body[data-scene] button,.today .b:last-child{--face:linear-gradient(#f9d488,#e2a13a);--edge:#a06a12;color:#2b1430}
-.g,td .b{--face:linear-gradient(var(--k),var(--k2));--edge:var(--ke);color:var(--kt);box-shadow:inset 0 0 0 1px var(--ke),0 2px 0 var(--edge),0 6px 12px -7px rgba(75,20,50,.4)}
-.b[onclick*="'VERIFIED'"],.g[value=APPROVED],.today .b:first-child{--face:linear-gradient(#18804a,#0f6036);--edge:#083f21;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 var(--edge),0 9px 16px -7px rgba(13,74,39,.5)}
+.box .go,body[data-scene] button,.today .b:last-child{--face:linear-gradient(#f8d583,#ecb23a);--edge:#a87a1c;color:#2c2830}
+.g,td .b{--face:linear-gradient(var(--k),var(--k2));--edge:var(--ke);color:var(--kt);box-shadow:inset 0 0 0 1px var(--ke),0 2px 0 var(--edge),0 6px 12px -7px rgba(60,48,72,.4)}
+.b[onclick*="'VERIFIED'"],.g[value=APPROVED],.today .b:first-child{--face:linear-gradient(#7d6890,#574766);--edge:#392e44;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 var(--edge),0 9px 16px -7px rgba(60,48,72,.5)}
 .g[value=REJECTED],.g[onclick*="'REJECTED'"],.g[onclick*="Del("],.g[onclick*="DelLog("],.g[onclick*="pfRm("]{color:var(--kr)}
 .b:active,.g:active,.box .go:active,body[data-scene] button:active{transform:translateY(2px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 var(--edge)!important}
 .box .go{min-height:52px;border-radius:10px;font-size:18px;font-weight:700;margin-bottom:4px}
@@ -29,36 +28,55 @@ body.in::before,.panel::before{content:"";position:fixed;inset:0;z-index:0;backg
 @keyframes sweep{0%,72%{transform:translateX(-140%) skewX(-18deg)}92%,100%{transform:translateX(330%) skewX(-18deg)}}
 /* the glow that spreads from the finger or pointer; added by portal-3d.js */
 .touch{position:absolute;z-index:-1;width:16px;height:16px;margin:-8px;border-radius:50%;background:#fff;opacity:.6;pointer-events:none;animation:touch .7s ease-out forwards}
-.g .touch,td .b .touch{background:#e2a13a}
+.g .touch,td .b .touch{background:#ecb23a}
 @keyframes touch{to{transform:scale(26);opacity:0}}
 @media(hover:hover){.b:enabled:hover,.g:enabled:hover,.box .go:hover{transform:translateY(-2px)}}
 .b:disabled,.b:disabled:hover,.today .b:disabled{background:var(--off);color:var(--offt);box-shadow:inset 0 0 0 1px var(--offb);filter:none;transform:none!important}
 .g:disabled,.g:disabled:hover{background:var(--soft);color:var(--mu);box-shadow:inset 0 0 0 1px var(--bd);filter:none;transform:none!important}
 .today .b{font-size:16px;font-weight:700;min-height:48px;border-radius:10px}
-.today .b:first-child:disabled{--off:#d9f0e2;--offb:#8cc7a3;--offt:#14572f}.today .b:last-child:disabled{--off:#fbe8c8;--offb:#dfb465;--offt:#6b4200}
-@media(prefers-color-scheme:dark){.today .b:first-child:disabled{--off:#1d4530;--offb:#3a7a56;--offt:#bdf0d0}.today .b:last-child:disabled{--off:#523a1c;--offb:#8a6630;--offt:#ffdc9f}}
+.today .b:first-child:disabled{--off:#ece7f0;--offb:#bfb2cb;--offt:#574766}.today .b:last-child:disabled{--off:#fbe8c8;--offb:#dfb465;--offt:#6b4200}
+@media(prefers-color-scheme:dark){.today .b:first-child:disabled{--off:#3a3342;--offb:#6b587c;--offt:#ddd2e6}.today .b:last-child:disabled{--off:#523a1c;--offb:#8a6630;--offt:#ffdc9f}}
 input[type=file]::file-selector-button{margin-right:10px;padding:7px 13px;border:1px solid var(--ke);border-radius:8px;background:linear-gradient(var(--k),var(--k2));color:var(--kt);font:inherit;font-weight:650;cursor:pointer}
-.hg{border-color:#ffffff80;border-radius:9px;background:rgba(35,14,45,.38);font-weight:600;transition:background .2s,color .2s,border-color .2s}.hg:hover{background:#ffc04f;border-color:#ffc04f;color:#2b1430}
-.slip .g{--k:#fff;--k2:#f6eef6;--ke:#cdb9cd;background:var(--face);color:#4a2352}.slip .b{background:var(--face)}
-@media(min-width:1001px){.tabs button{border-radius:9px}.tabs .on,.tabs .on:hover{background:linear-gradient(#5c2c66,#3c1a44);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #220c28,0 10px 18px -9px rgba(60,26,68,.7)}.tabs .on .ic{color:#ffc45c}}
+.hg{border-color:#ffffff80;border-radius:9px;background:rgba(34,30,38,.38);font-weight:600;transition:background .2s,color .2s,border-color .2s}.hg:hover{background:#f3bf4c;border-color:#f3bf4c;color:#2c2830}
+.slip .g{--k:#fff;--k2:#f6eef6;--ke:#cdb9cd;background:var(--face);color:#4d3f5a}.slip .b{background:var(--face)}
+@media(min-width:1001px){.tabs button{border-radius:9px}.tabs .on,.tabs .on:hover{background:linear-gradient(#7d6890,#4d3f5a);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #392e44,0 10px 18px -9px rgba(77,63,90,.7)}.tabs .on .ic{color:#f3bf4c}}
 @media(prefers-reduced-motion:reduce){.b,.g,.box .go,body[data-scene] button{transition:none}}
 
 /* login */
 body.out .nts3d{width:52.4%;height:100%;min-height:100vh}
-body.out .nts3d::after{background:linear-gradient(rgba(35,14,45,0) 45%,rgba(35,14,45,.88) 74%)}
-.hero{background:none}.hero h1{font-weight:750;font-size:clamp(38px,4vw,60px);line-height:1}.hero h1 span{color:#ffc45c}
+body.out .nts3d::after{background:linear-gradient(rgba(34,30,38,0) 25%,rgba(34,30,38,.62) 48%,rgba(34,30,38,.9) 74%)}
+.hero{background:none}.hero h1{font-weight:750;font-size:clamp(38px,4vw,60px);line-height:1}.hero h1 span{color:#f3bf4c}
 .hero p{color:#f7e6ea;font-size:17px;margin-bottom:22px}.hero li{border-color:#ffffff40;padding:9px 0;font-size:15.5px}.tag4{color:#f3d9dc;font-size:15px}
 .panel{perspective:1300px}.box h2{font-weight:750;font-size:32px}
 
+/* sign-in effects, driven by portal-3d.js */
+.box .go.tank{background:#e2d9ea;--edge:#8f7ba2;color:#2c2830;pointer-events:none}.box .go.tank::after{animation:none}
+.water{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+.box .go.full{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #a87a1c,0 0 0 5px rgba(243,191,76,.35),0 0 34px 6px rgba(243,191,76,.6)}
+.box input{transition:border-color .2s,box-shadow .2s}
+.box input.wrong{--wash:#f9dedb;border-color:#c2413a;box-shadow:0 0 0 4px rgba(194,65,58,.22),0 0 22px rgba(194,65,58,.3);background-image:linear-gradient(90deg,var(--wash),var(--wash));background-repeat:no-repeat;animation:wash .7s cubic-bezier(.3,.7,.3,1) both}
+@keyframes wash{from{background-size:0 100%}to{background-size:100% 100%}}
+.box .err:not(:empty){padding:10px 14px;border-radius:8px;background:#f9dedb;color:#8f231d;font-size:15px;font-weight:600}
+.box.shake{animation:shake .45s ease-out!important}
+@keyframes shake{20%{transform:translateX(-9px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}}
+@media(prefers-color-scheme:dark){.box input.wrong{--wash:#51262a}.box .err:not(:empty){background:#51262a;color:#ffc9c4}}
+/* attendance as a water level */
+.stat.level span{color:inherit}.stat.level{position:relative;overflow:hidden;isolation:isolate}
+.stat.level::before,.stat.level::after{content:"";position:absolute;z-index:-1;left:-120px;right:0;bottom:0;height:calc(var(--level)*1%);background:var(--tide,rgba(243,191,76,.42));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='300' preserveAspectRatio='none'%3E%3Cpath d='M0 7Q30-5 60 7T120 7V300H0z'/%3E%3C/svg%3E") repeat-x 0 0;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='300' preserveAspectRatio='none'%3E%3Cpath d='M0 7Q30-5 60 7T120 7V300H0z'/%3E%3C/svg%3E") repeat-x 0 0;animation:tide 5s linear infinite}
+.stat.level::after{--tide:rgba(243,191,76,.3);animation-duration:8s;animation-direction:reverse}
+@keyframes tide{to{transform:translateX(120px)}}
+@media(prefers-color-scheme:dark){.stat.level{--tide:rgba(243,191,76,.3)}.stat.level::after{--tide:rgba(243,191,76,.18)}}
+@media(prefers-reduced-motion:reduce){.stat.level::before,.stat.level::after{animation:none}}
+
 /* portal */
 body.in .nts3d{height:232px}
-body.in .nts3d::after{background:linear-gradient(90deg,rgba(35,14,45,.78),rgba(35,14,45,.35) 55%,rgba(35,14,45,0) 80%),linear-gradient(rgba(35,14,45,.55),rgba(35,14,45,0) 45%)}
+body.in .nts3d::after{background:linear-gradient(90deg,rgba(34,30,38,.78),rgba(34,30,38,.35) 55%,rgba(34,30,38,0) 80%),linear-gradient(rgba(34,30,38,.55),rgba(34,30,38,0) 45%)}
 .top{background:transparent;transition:background .25s}.scrolled .top{background:var(--navd)}
 .brand .bn small,.usr small{color:#f6dfe3}
-.welcome{min-height:112px;align-items:flex-end;margin-bottom:46px;color:#fff;text-shadow:0 1px 12px rgba(35,14,45,.75)}
+.welcome{min-height:112px;align-items:flex-end;margin-bottom:46px;color:#fff;text-shadow:0 1px 12px rgba(34,30,38,.75)}
 .welcome h1{font-weight:750;font-size:33px}.welcome p,.welcome .dt{color:#fdeef0;font-size:15px}
-.welcome .dt{background:rgba(35,14,45,.62);border-radius:5px;padding:3px 10px;text-shadow:none}
-.card,.grid{box-shadow:0 14px 30px -22px rgba(75,28,64,.6)}.stat b{font-weight:750;font-size:30px}
+.welcome .dt{background:rgba(34,30,38,.62);border-radius:5px;padding:3px 10px;text-shadow:none}
+.card,.grid{box-shadow:0 14px 30px -22px rgba(60,48,72,.6)}.stat b{font-weight:750;font-size:30px}
 
 @keyframes swing{from{opacity:0;transform:perspective(1100px) rotateX(-16deg) translateY(34px)}}
 .turn main>:not(.welcome),.turn .box{animation:swing .6s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 100%}
@@ -70,20 +88,20 @@ body.in .nts3d::after{background:linear-gradient(90deg,rgba(35,14,45,.78),rgba(3
   .tabs{background:transparent;border-bottom-color:#ffffff40;transition:background .25s}.scrolled .tabs{background:var(--navd)}
   .tabs button,.tabs button:hover{color:#f8e4e8;background:none}.tabs .on,.tabs .on:hover{color:#fff}
   body.in .nts3d{height:262px}
-  body.in .nts3d::after{background:linear-gradient(rgba(35,14,45,.8),rgba(35,14,45,.42) 60%,rgba(35,14,45,.5))}}
+  body.in .nts3d::after{background:linear-gradient(rgba(34,30,38,.8),rgba(34,30,38,.42) 60%,rgba(34,30,38,.5))}}
 @media(max-width:860px){
   body.out .nts3d{width:100%;height:46vh;height:46svh;min-height:300px}
   .hero{height:46vh;height:46svh;min-height:300px;padding:20px 22px}.hero h1{font-size:34px}
-  body.out .nts3d::after{background:linear-gradient(rgba(35,14,45,0) 50%,rgba(35,14,45,.85) 82%)}}
+  body.out .nts3d::after{background:linear-gradient(rgba(34,30,38,0) 50%,rgba(34,30,38,.85) 82%)}}
 @media(max-width:700px){
   .welcome{min-height:92px;margin-bottom:34px}.welcome h1{font-size:27px}
   body.in .nts3d{height:256px}}
 
 /* small pages: password reset and certificate check fill the screen with the scene; the policy pages have a strip on top */
-body[data-scene]{--navy:#a12c2f;--ink:var(--tx);--muted:var(--mu);--border:var(--fd)}
+body[data-scene]{--navy:#6b587c;--ink:var(--tx);--muted:var(--mu);--border:var(--fd)}
 body[data-scene=emblem] .nts3d{position:fixed;inset:0}
-body[data-scene=emblem]>main{position:relative;z-index:1;border:0;box-shadow:0 40px 80px -30px rgba(35,14,45,.8);animation:swing .7s cubic-bezier(.2,.8,.2,1) both}
+body[data-scene=emblem]>main{position:relative;z-index:1;border:0;box-shadow:0 40px 80px -30px rgba(34,30,38,.8);animation:swing .7s cubic-bezier(.2,.8,.2,1) both}
 body[data-scene=band] .nts3d{height:240px}
 body[data-scene=band]>main{position:relative;z-index:1;padding-top:276px}
-body[data-scene=band]>main>p:first-child{position:absolute;top:24px;margin:0}body[data-scene=band]>main>p:first-child a{display:inline-block;padding:8px 16px;border-radius:6px;background:#fff;color:#94262a;font-weight:600;text-decoration:none}
+body[data-scene=band]>main>p:first-child{position:absolute;top:24px;margin:0}body[data-scene=band]>main>p:first-child a{display:inline-block;padding:8px 16px;border-radius:6px;background:#fff;color:#574766;font-weight:600;text-decoration:none}
 body[data-scene=band] h1{font-size:clamp(34px,6vw,48px);line-height:1.05}

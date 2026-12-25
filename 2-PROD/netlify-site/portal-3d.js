@@ -1,5 +1,5 @@
 /* The home page's 3D dawn scene behind the login page, the portal header and the small pages.
-   Appearance only: it adds one picture behind the page and never touches the page's own content.
+   Appearance only: one picture behind the page, plus the sign-in and attendance water effects.
    Without WebGL, or if a file is missing, the sunrise colours in portal-3d.css remain. */
 (function () {
   const body = document.body, frame = document.createElement('div'), canvas = document.createElement('canvas');
@@ -40,6 +40,116 @@
     button.append(glow);
   }, {passive: true});
 
+  /* Sign-in effects. login() calls these if they are here; signing in itself does not depend on them.
+     start: water begins to flow into the Sign in button. done: it fills to the end, then the portal opens.
+     wrong: the water turns red and drains away, and the two fields are highlighted until something is typed. */
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let tank = null;
+  function fillButton(button) {
+    const water = document.createElement('canvas'), pen = water.getContext('2d'), words = button.textContent;
+    const width = button.clientWidth, height = button.clientHeight, scale = Math.min(devicePixelRatio || 1, 2);
+    water.className = 'water';
+    water.width = width * scale;
+    water.height = height * scale;
+    pen.scale(scale, scale);
+    button.append(water);
+    button.classList.add('tank');
+    const self = {level: 0, goal: .38, pace: 1.6, red: false, stopped: false};
+    self.say = text => { button.firstChild.data = text; };
+    self.stop = () => {
+      self.stopped = true;
+      water.remove();
+      button.classList.remove('tank', 'full');
+      self.say(words);
+      if (tank === self) tank = null;
+    };
+    self.full = () => button.classList.add('full');
+    self.say('Signing in…');
+    let before = performance.now();
+    requestAnimationFrame(function flow(now) {
+      if (self.stopped || !button.isConnected) return;
+      const step = Math.min(.05, Math.max(0, (now - before) / 1000)), time = now / 1000;
+      before = now;
+      self.level += Math.max(-step * self.pace, Math.min(step * self.pace, (self.goal - self.level) * step * 7));
+      pen.clearRect(0, 0, width, height);
+      // two layers with a rippling front edge, the paler one a little ahead
+      for (const [ahead, fill, speed] of [[7, self.red ? '#e9a9a4' : '#fbe3ad', 5], [0, self.red ? '#d98079' : '#f3bf4c', 7]]) {
+        const edge = self.level * (width + 26) - 13 + ahead;
+        pen.fillStyle = fill;
+        pen.beginPath();
+        pen.moveTo(0, 0);
+        for (let y = 0; y <= height; y += 3) pen.lineTo(edge + Math.sin(y * .13 + time * speed) * 5 + Math.sin(y * .29 - time * 4) * 2, y);
+        pen.lineTo(0, height);
+        pen.fill();
+      }
+      pen.fillStyle = 'rgba(255,255,255,.55)';
+      for (let i = 0; i < 14; i++) {
+        const x = (i * 53 + time * 26) % width, y = height - (i * 17 + time * (14 + i % 5 * 5)) % height;
+        if (x > self.level * width - 14) continue;
+        pen.beginPath();
+        pen.arc(x, y, 1.2 + i % 3, 0, 7);
+        pen.fill();
+      }
+      requestAnimationFrame(flow);
+    });
+    return self;
+  }
+  const pause = time => new Promise(resolve => setTimeout(resolve, time));
+  const fields = () => ['uid', 'pw'].map(id => document.getElementById(id)).filter(Boolean);
+  function clearWrong() {
+    for (const field of fields()) {
+      field.classList.remove('wrong');
+      field.removeAttribute('aria-invalid');
+    }
+    const box = document.querySelector('.box');
+    if (box) box.classList.remove('shake');
+  }
+  window.ntsSignIn = {
+    start() {
+      const button = document.querySelector('.box .go');
+      clearWrong();
+      const note = document.getElementById('err');
+      if (note) note.textContent = '';
+      if (button && !tank) tank = fillButton(button);
+    },
+    async done() {
+      if (!tank) return;
+      const now = tank;
+      now.goal = 1.04;
+      now.pace = 1.5;
+      await pause(950);
+      now.say('Signed in ✓');
+      now.full();
+      await pause(450);
+      if (tank === now) tank = null;
+    },
+    wrong(message) {
+      const now = tank;
+      if (now) {
+        now.red = true;
+        now.goal = -.1;
+        now.say('Sign in');
+        setTimeout(now.stop, 800);
+      }
+      if (!/invalid|password/i.test(message)) return;  // a connection problem is not the visitor's mistake
+      for (const field of fields()) {
+        field.classList.add('wrong');
+        field.setAttribute('aria-invalid', 'true');
+      }
+      if (!calm) document.querySelector('.box').classList.add('shake');
+    }
+  };
+  if (app) app.addEventListener('input', event => { if (event.target.classList.contains('wrong')) clearWrong(); });
+
+  // The attendance figure is shown as a water level. The number itself is not touched.
+  if (app) new MutationObserver(() => {
+    for (const stat of app.querySelectorAll('.stat:not(.level)')) {
+      if (stat.querySelector('span').textContent !== 'Attendance') continue;
+      stat.style.setProperty('--level', parseInt(stat.querySelector('b').textContent) || 0);
+      stat.classList.add('level');
+    }
+  }).observe(app, {childList: true});
+
   const load = src => new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = src;
@@ -53,7 +163,7 @@
       const test = document.createElement('canvas');
       if (!(test.getContext('webgl2') || test.getContext('webgl'))) return;
       await load('assets/vendor/three.min.js?v=134');
-      await load('home-scene.js?v=2');
+      await load('home-scene.js?v=3');
       // The sky follows the clock: dawn and dusk colours, brighter through the working day.
       const hour = new Date().getHours() + new Date().getMinutes() / 60;
       NTSScene.backdrop({canvas, view, day: Math.max(0, .42 * Math.sin((hour - 6) / 12 * Math.PI))});
